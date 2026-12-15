@@ -107,7 +107,6 @@ const graph = [org, website, ...crumbs, ...jsonLd];
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://use.typekit.net/lza0axc.css" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo:wght@300..800&display=swap" />
-    <link rel="preload" href="/fonts/Sk-Modernist-Regular.otf" as="font" type="font/otf" crossorigin />
 
     {graph.map((g) => <script type="application/ld+json" set:html={JSON.stringify(g)} />)}
     <ClientRouter fallback="swap" />

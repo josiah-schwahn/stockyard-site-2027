@@ -166,7 +166,7 @@ a.category_tag:hover { background: #fff; color: #000; }
 .sy-credits__list > div { display: flex; gap: .75rem; flex-wrap: wrap; }
 .sy-credits[open] .sy-credits__list { animation: sy-fade-up .5s var(--sy-ease); }
 .sy-stills { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 1rem; margin-top: 3rem; }
-.sy-casestudy { margin-top: 3rem; max-width: 70ch; font-family: Sk Modernist, Arial, sans-serif; line-height: 1.6; }
+.sy-casestudy { margin-top: 3rem; max-width: 70ch; font-family: mundial, sans-serif; line-height: 1.6; }
 .sy-casestudy :is(p, ul, ol) { margin: 0 0 1em; }
 .sy-casestudy h2 { margin-bottom: 1rem; }
 .sy-more { margin-top: 0; }
@@ -259,7 +259,7 @@ html.sy-modal-open { overflow: hidden; }
 /* more projects (was hidden in Webflow) */
 .more_projects_container { display: flex; align-items: stretch; }
 .more_projects_container .more_projects_container { align-items: flex-start; }
-.more_projects_text { font-family: Sk Modernist, Arial, sans-serif; font-size: 1.5rem; margin-bottom: .75rem; }
+.more_projects_text { font-family: mundial, sans-serif; font-size: 1.5rem; margin-bottom: .75rem; }
 .more_projects_div_line { height: 1px; background: #fff; }
 .sy-more { width: 100%; }
 

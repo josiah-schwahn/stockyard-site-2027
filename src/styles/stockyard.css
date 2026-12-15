@@ -34,15 +34,6 @@
   font-display: swap;
 }
 
-@font-face {
-  font-display: swap;
-  font-family: Sk Modernist;
-  src: url('/fonts/Sk-Modernist-Regular.otf') format("opentype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   --link-color--link-primary: var(--base-color-brand--blue);
   --background-color--background-primary: var(--base-color-neutral--black);
@@ -1420,7 +1411,7 @@ figcaption {
   justify-content: center;
   align-items: center;
   min-width: auto;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   display: flex;
   overflow: visible;
 }
@@ -1438,7 +1429,7 @@ figcaption {
 }
 
 .navbar_link_style.is_number {
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
 }
 
 .navbar_link_container {
@@ -1460,7 +1451,7 @@ figcaption {
   max-width: 100%;
   min-height: 5rem;
   max-height: 5rem;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   display: flex;
   position: sticky;
 }
@@ -1547,12 +1538,12 @@ figcaption {
 }
 
 .link.split-underline.navbar_link_container.w--current {
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
 }
 
 .link.split-underline.navbar_link_container.is_work.w--current {
   color: #646464;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-size: .75rem;
 }
 
@@ -1567,7 +1558,7 @@ figcaption {
 
 .link.split-underline.navbar_link_container.nav_link_styling {
   color: #616161;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
 }
 
 .link.split-underline.navbar_link_container.nav_link_styling.w--current {
@@ -1575,7 +1566,7 @@ figcaption {
 }
 
 .link.split-underline.navbar_link_container.navbar_link_style {
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
 }
 
 .link.underline-fill {
@@ -1607,7 +1598,7 @@ figcaption {
 }
 
 .text-block-4 {
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
 }
 
 .navbar_link_wrapper {
@@ -1651,7 +1642,7 @@ figcaption {
 
 .navbar_text_style {
   color: #fff;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
 }
 
 .navbar_text_style.is_number {
@@ -1721,7 +1712,7 @@ figcaption {
   color: #fff;
   text-align: left;
   white-space: nowrap;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-size: 1rem;
   line-height: 2;
 }
@@ -1859,7 +1850,7 @@ figcaption {
 
 .services_showreel_text {
   text-align: left;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-size: 3rem;
 }
 
@@ -2100,13 +2091,13 @@ figcaption {
 
 .case_studies_text_title {
   color: #fff;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-size: 1.5rem;
 }
 
 .case_studies_text_caregories {
   color: #ffffff8c;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-size: 1rem;
 }
 
@@ -2204,7 +2195,7 @@ figcaption {
 }
 
 .production_partner_ {
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-size: 3rem;
 }
 
@@ -2227,7 +2218,7 @@ figcaption {
 
 .sy_index_text {
   color: #fff;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
 }
 
 .sy_index_link_text {
@@ -2236,7 +2227,7 @@ figcaption {
 }
 
 .sy_index_number {
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-size: .7rem;
 }
 
@@ -2252,7 +2243,7 @@ figcaption {
 
 .hp_title_text {
   color: #fff;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-size: 1rem;
 }
 
@@ -2319,7 +2310,7 @@ figcaption {
 .credits_link {
   color: #fff;
   cursor: pointer;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   text-decoration: underline;
 }
 
@@ -2357,7 +2348,7 @@ figcaption {
 }
 
 .credits_paragraph {
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-size: 1rem;
 }
 
@@ -2647,7 +2638,7 @@ figcaption {
 
 .link_contact {
   color: #92c5f8;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-size: 1rem;
 }
 
@@ -2680,7 +2671,7 @@ figcaption {
 
 .mp_name {
   color: #fff;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-size: .75rem;
 }
 
@@ -2691,7 +2682,7 @@ figcaption {
 
 .mp_email {
   color: #92c5f8;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-size: .75rem;
 }
 
@@ -2863,7 +2854,7 @@ figcaption {
   align-items: flex-start;
   min-height: 100%;
   padding: 2rem 2rem 0 0;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-size: 3.5rem;
   display: flex;
   position: static;
@@ -3581,7 +3572,7 @@ figcaption {
 
 .mp_phone {
   color: #fff;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-size: .75rem;
   font-weight: 400;
 }
@@ -3764,7 +3755,7 @@ figcaption {
 }
 
 .heading {
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-weight: 400;
 }
 
@@ -3778,7 +3769,7 @@ figcaption {
 
 .heading-3 {
   color: #fff;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-weight: 400;
 }
 
@@ -3786,7 +3777,7 @@ figcaption {
   color: #fff;
   overflow-wrap: normal;
   padding: 2rem;
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
   font-weight: 400;
 }
 
@@ -3795,7 +3786,7 @@ figcaption {
 }
 
 .text-block-13 {
-  font-family: Sk Modernist, Arial, sans-serif;
+  font-family: mundial, sans-serif;
 }
 
 @media screen and (min-width: 1440px) {
@@ -4198,7 +4189,7 @@ figcaption {
   }
 
   .heading-2, .heading-3 {
-    font-family: Sk Modernist, Arial, sans-serif;
+    font-family: mundial, sans-serif;
     font-weight: 400;
   }
 }
@@ -6261,13 +6252,5 @@ figcaption {
   src: url('/fonts/TiroDevanagariSanskrit-Italic.ttf') format('truetype');
   font-weight: 400;
   font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-display: swap;
-  font-family: 'Sk Modernist';
-  src: url('/fonts/Sk-Modernist-Regular.otf') format('opentype');
-  font-weight: 400;
-  font-style: normal;
   font-display: swap;
 }
