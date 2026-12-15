@@ -5,9 +5,9 @@ import { config, fields, collection, singleton } from '@keystatic/core';
  * One "Project" entry drives: the /work grid, the /work/<slug> page, home case studies,
  * the EPK category views, and the social / newsletter post kit for that project.
  *
- * Storage: GitHub (josiah-schwahn/stockyard-site). Edits made at /keystatic are commits to main.
+ * Storage: GitHub (josiah-schwahn/stockyard-site-2027). Edits made at /keystatic are commits to main.
  */
-const repo = (import.meta.env.PUBLIC_KEYSTATIC_REPO || 'josiah-schwahn/stockyard-site') as `${string}/${string}`;
+const repo = (import.meta.env.PUBLIC_KEYSTATIC_REPO || 'josiah-schwahn/stockyard-site-2027') as `${string}/${string}`;
 
 export const DISCIPLINES = [
   { label: 'CG / 3D', value: 'cg' },

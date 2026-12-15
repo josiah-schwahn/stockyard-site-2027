@@ -19,7 +19,7 @@ Plain steps, in order. Anything in a grey box gets pasted into Terminal (Applica
    git init -b main
    git add -A
    git commit -m "Stockyard site: Astro rebuild"
-   git remote add origin https://github.com/josiah-schwahn/stockyard-site.git
+   git remote add origin https://github.com/josiah-schwahn/stockyard-site-2027.git
    git push -u origin main
    ```
    Then tell Claude the repo URL so it can keep working in the repo directly.
@@ -38,7 +38,7 @@ Until this runs, the site shows the old Webflow-hosted thumbnails, which break o
 ## 3. Host on Cloudflare (10 min)
 
 1. Sign up / log in: https://dash.cloudflare.com/sign-up
-2. **Compute → Workers & Pages → Create application → Import a repository** → connect GitHub → pick `stockyard-site`.
+2. **Compute → Workers & Pages → Create application → Import a repository** → connect GitHub → pick `stockyard-site-2027`.
 3. Settings:
    - Build command: `npx cf build`
    - Deploy command: `npx cf deploy --prebuilt`
@@ -66,12 +66,12 @@ Keystatic saves edits straight to GitHub, which triggers a redeploy (about 1 min
    - Repository permissions: **Contents: Read and write**, **Metadata: Read-only**, **Pull requests: Read-only**
    - "Where can this app be installed": Only on this account → **Create**
 2. On the app page: copy the **Client ID**, click **Generate a new client secret** and copy it. Note the app's URL name (the slug, e.g. `stockyard-keystatic`).
-3. Left menu **Install App** → install on the `stockyard-site` repo only.
+3. Left menu **Install App** → install on the `stockyard-site-2027` repo only.
 4. In Cloudflare (step 3.5) add secrets:
    - `KEYSTATIC_GITHUB_CLIENT_ID` = Client ID
    - `KEYSTATIC_GITHUB_CLIENT_SECRET` = client secret
    - `KEYSTATIC_SECRET` = any long random string (paste the output of `openssl rand -hex 32`)
-5. Send Claude the app slug; Claude adds it to the site config (the repo is already set to `josiah-schwahn/stockyard-site`).
+5. Send Claude the app slug; Claude adds it to the site config (the repo is already set to `josiah-schwahn/stockyard-site-2027`).
 6. Edit content at `https://stockyardvfx.com/keystatic` (sign in with GitHub).
 
 ## 5. Video on Bunny Stream
