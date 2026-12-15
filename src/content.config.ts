@@ -14,6 +14,7 @@ const projects = defineCollection({
       type: z.string().default('commercial'),
       summary: z.string().optional().default(''),
       epkSummary: z.string().optional().default(''),
+      brandLogo: image().optional(),
       thumbnail: image().optional(),
       thumbnailAlt: z.string().optional().default(''),
       cardImage: image().optional(),

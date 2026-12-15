@@ -115,7 +115,9 @@ const videoLd = video
             <div class="spacer-medium"></div>
             <div class="project_title_container" data-reveal>
               <div class="project_text_container">
-                <img src="/images/STOCKYARD_LOGO_SY_white.png" alt="" class="project_image" width="558" height="558" />
+                {p.brandLogo
+                  ? <img src={p.brandLogo.src} alt={`${p.brand} logo`} class="project_image sy-brand-logo" width={p.brandLogo.width} height={p.brandLogo.height} />
+                  : <img src="/images/STOCKYARD_LOGO_SY_white.png" alt="" class="project_image" width="558" height="558" />}
                 <h1 class="project_title_text_container" id="project-h">
                   <span class="project_client">{p.brand}</span>
                   <span class="project_" aria-hidden="true">|</span>

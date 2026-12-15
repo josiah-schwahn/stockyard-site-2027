@@ -288,3 +288,4 @@ html.sy-modal-open { overflow: hidden; }
   .contact_container.is_contact { flex-direction: column; align-items: stretch; gap: 1.5rem; }
   .contact_container.is_contact .link_no_styling { width: 100%; }
 }
+.sy-brand-logo { width: auto; max-height: 2.5rem; max-width: 8rem; object-fit: contain; }
