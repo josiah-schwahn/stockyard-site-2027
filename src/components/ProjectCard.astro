@@ -14,8 +14,6 @@ const alt = p.thumbnailAlt || `${p.brand} – ${p.title}`;
       <div class="project_item_image_container">
         {p.thumbnail ? (
           <Image src={p.thumbnail} alt={alt} widths={[480, 800, 1200]} sizes="(max-width: 767px) 100vw, (max-width: 1439px) 50vw, 33vw" class="project_image_work_thumbnail" loading={eager ? 'eager' : 'lazy'} />
-        ) : p.legacyThumbnailUrl ? (
-          <img src={p.legacyThumbnailUrl} alt={alt} class="project_image_work_thumbnail" loading={eager ? 'eager' : 'lazy'} decoding="async" width="1920" height="1080" />
         ) : (
           <div class="project_image_work_thumbnail sy-thumb-placeholder"><img src="/images/SY_secondary_logo.svg" alt="" /></div>
         )}

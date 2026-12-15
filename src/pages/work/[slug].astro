@@ -26,7 +26,6 @@ const disciplines = p.disciplines.map((d) => DISCIPLINE_LABELS[d] ?? d.toUpperCa
 
 let ogImage = '/og/og-default.jpg';
 if (p.thumbnail) ogImage = (await getImage({ src: p.thumbnail, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src;
-else if (p.legacyThumbnailUrl) ogImage = p.legacyThumbnailUrl;
 
 const discText = disciplines.join(', ').replace(/, ([^,]*)$/, ' and $1');
 const description = (p.summary ? `${p.summary} ` : '') + `${discText} by Stockyard Studios, a VFX studio in Bozeman, Montana${p.client ? `, for ${p.client}` : ''}.`;
@@ -91,8 +90,6 @@ const videoLd = video
             <div class="player_container sy-player" role={video ? 'button' : undefined} tabindex={video ? 0 : undefined} data-video={video || undefined} data-video-title={label} aria-label={video ? `Play ${label}` : undefined} transition:name={`thumb-${project.id}`}>
               {p.thumbnail ? (
                 <Image src={p.thumbnail} alt={alt} widths={[800, 1280, 1920]} sizes="(max-width: 1440px) 100vw, 1440px" class="project_image_thumbnail" loading="eager" fetchpriority="high" />
-              ) : p.legacyThumbnailUrl ? (
-                <img src={p.legacyThumbnailUrl} alt={alt} class="project_image_thumbnail" loading="eager" fetchpriority="high" width="1920" height="1080" />
               ) : (
                 <img src="/images/VFX_IMG.webp" alt="" class="project_image_thumbnail" width="1920" height="1080" />
               )}
