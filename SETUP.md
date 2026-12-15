@@ -19,10 +19,10 @@ Plain steps, in order. Anything in a grey box gets pasted into Terminal (Applica
    git init -b main
    git add -A
    git commit -m "Stockyard site: Astro rebuild"
-   git remote add origin https://github.com/YOUR-GITHUB-NAME/stockyard-site.git
+   git remote add origin https://github.com/josiah-schwahn/stockyard-site.git
    git push -u origin main
    ```
-   Replace `YOUR-GITHUB-NAME`. Then tell Claude the repo URL so it can keep working in the repo directly.
+   Then tell Claude the repo URL so it can keep working in the repo directly.
 
 ## 2. Bring the Webflow thumbnails in (5 min)
 
@@ -71,7 +71,7 @@ Keystatic saves edits straight to GitHub, which triggers a redeploy (about 1 min
    - `KEYSTATIC_GITHUB_CLIENT_ID` = Client ID
    - `KEYSTATIC_GITHUB_CLIENT_SECRET` = client secret
    - `KEYSTATIC_SECRET` = any long random string (paste the output of `openssl rand -hex 32`)
-5. Send Claude your GitHub username and the app slug; Claude sets `repo` and the app slug in `keystatic.config.ts`.
+5. Send Claude the app slug; Claude adds it to the site config (the repo is already set to `josiah-schwahn/stockyard-site`).
 6. Edit content at `https://stockyardvfx.com/keystatic` (sign in with GitHub).
 
 ## 5. Video on Bunny Stream
