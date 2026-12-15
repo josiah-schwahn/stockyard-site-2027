@@ -55,6 +55,7 @@ export default config({
         disciplines: fields.multiselect({ label: 'Disciplines (filters + EPK categories)', options: [...DISCIPLINES], defaultValue: [] }),
         type: fields.select({ label: 'Project type', options: [...PROJECT_TYPES], defaultValue: 'commercial' }),
         summary: fields.text({ label: 'Short description', description: '1–2 sentences. Used on the card, the page intro, meta description and AI-search summaries.', multiline: true, validation: { length: { max: 320 } } }),
+        epkSummary: fields.text({ label: 'Client-facing summary (EPK, optional)', description: 'Pitch-style line for the EPK. Falls back to the short description.', multiline: true, validation: { length: { max: 320 } } }),
         thumbnail: fields.image({ label: 'Thumbnail (16:9)', directory: 'src/assets/projects', publicPath: '../../assets/projects/' }),
         thumbnailAlt: fields.text({ label: 'Thumbnail alt text', description: 'Describe the frame for screen readers and image search.' }),
         stills: fields.array(

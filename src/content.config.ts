@@ -13,6 +13,7 @@ const projects = defineCollection({
       disciplines: z.array(z.string()).default([]),
       type: z.string().default('commercial'),
       summary: z.string().optional().default(''),
+      epkSummary: z.string().optional().default(''),
       thumbnail: image().optional(),
       thumbnailAlt: z.string().optional().default(''),
       cardImage: image().optional(),
