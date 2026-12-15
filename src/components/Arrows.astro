@@ -1,0 +1,13 @@
+---
+// Triple-chevron arrow from the original Lottie (sy_web_lottie_.lottie), rebuilt as SVG + CSS.
+// ~600 bytes instead of a Lottie player. Keeps the 2s staggered fade.
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+const L = '<line x1="304.372" y1="-282" x2="-258" y2="280.372"/>';
+const rows = [1290, 1040, 790].map((py, i) =>
+  `<g class="sy-arrow-${i}" transform="translate(0 ${(py - 611.28).toFixed(2)})"><g transform="translate(671.968 225.25) rotate(90) scale(.5)">${L}</g><g transform="translate(396.532 237.25) scale(.5)">${L}</g></g>`
+).join('');
+---
+<div class:list={['lottie_arrows', 'sy-arrows', cls]} aria-hidden="true">
+  <svg viewBox="0 0 1080 1080" fill="none" stroke="currentColor" stroke-width="50"><g transform="translate(0 103) rotate(180 540 540)" set:html={rows} /></svg>
+</div>

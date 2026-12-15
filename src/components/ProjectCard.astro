@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { DISCIPLINE_LABELS } from '../lib/site';
+interface Props { project: CollectionEntry<'projects'>; index?: number; eager?: boolean }
+const { project, index = 0, eager = false } = Astro.props;
+const p = project.data;
+const href = `/work/${project.id}/`;
+const alt = p.thumbnailAlt || `${p.brand} – ${p.title}`;
+---
+<article class="w-dyn-item sy-card" data-disciplines={p.disciplines.join(' ')} data-reveal style={`--i:${index % 6}`}>
+  <div class="project_item_container">
+    <a href={href} class="w-inline-block sy-card__link" aria-label={`${p.brand} – ${p.title}`}>
+      <div class="project_item_image_container">
+        {p.thumbnail ? (
+          <Image src={p.thumbnail} alt={alt} widths={[480, 800, 1200]} sizes="(max-width: 767px) 100vw, (max-width: 1439px) 50vw, 33vw" class="project_image_work_thumbnail" loading={eager ? 'eager' : 'lazy'} />
+        ) : p.legacyThumbnailUrl ? (
+          <img src={p.legacyThumbnailUrl} alt={alt} class="project_image_work_thumbnail" loading={eager ? 'eager' : 'lazy'} decoding="async" width="1920" height="1080" />
+        ) : (
+          <div class="project_image_work_thumbnail sy-thumb-placeholder"><img src="/images/SY_secondary_logo.svg" alt="" /></div>
+        )}
+        <div class="_90_work is_top_left"></div>
+        <div class="_90_work is_top_right"></div>
+        <div class="_90_work is_bottom_left"></div>
+        <div class="_90_work is_bottom_right"></div>
+      </div>
+    </a>
+    <div class="spacer-small"></div>
+    <div class="project_item_info_container">
+      <h3 class="project_item_text_container">
+        <span class="project_work_client">{p.brand}</span>
+        <span class="project_work_" aria-hidden="true">|</span>
+        <span class="project_work_title">{p.title}</span>
+      </h3>
+      <div class="project_item_category_container">
+        <ul class="category_tag_container is_work_page" aria-label="Disciplines">
+          {p.disciplines.map((d) => <li class="category_tag is_work_page">{DISCIPLINE_LABELS[d] ?? d.toUpperCase()}</li>)}
+        </ul>
+      </div>
+    </div>
+    <div class="spacer-medium"></div>
+  </div>
+</article>

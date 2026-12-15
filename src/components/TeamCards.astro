@@ -1,0 +1,22 @@
+---
+import { TEAM } from '../lib/team';
+interface Props { class?: string }
+const { class: cls = 'mp_grid_container' } = Astro.props;
+---
+<ul class:list={[cls, 'sy-team']} aria-label="Stockyard team">
+  {TEAM.map((m, i) => (
+    <li class:list={['card_color_container', m.color && m.color.replace('is_will', '')]} data-reveal style={`--i:${i}`}>
+      <div class="mp_div_corner_container" aria-hidden="true">
+        <div class:list={['mp_div_corner is_outter', m.color]}></div>
+        <div class:list={['mp_div_corner is_middle', m.color]}></div>
+        <div class:list={['mp_div_corner is_inner', m.color]}></div>
+      </div>
+      <div class="mp_card_container">
+        <p class:list={['mp_text', { is_ruel: m.role.length > 20 }]}>{m.role.toUpperCase()}</p>
+        {m.page ? <a href={m.page} class="w-inline-block"><h3 class="mp_name is_clickable">{m.name}</h3></a> : <h3 class="mp_name">{m.name}</h3>}
+        {m.phone && <a class="mp_phone" href={`tel:+1${m.phone.replace(/\D/g, '')}`}>{m.phone}</a>}
+        <a href={`mailto:${m.email}?subject=Howdy!`} class="mp_email_link w-inline-block"><span class="mp_email">{m.email}</span></a>
+      </div>
+    </li>
+  ))}
+</ul>

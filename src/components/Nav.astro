@@ -1,0 +1,37 @@
+---
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const links = [
+  { n: '01', label: 'HOME', href: '/' },
+  { n: '02', label: 'PROJECTS', href: '/work/' },
+  { n: '03', label: 'ABOUT', href: '/about/' },
+  { n: '04', label: 'CONTACT', href: '/contact/' },
+];
+const isActive = (href: string) => {
+  const h = href.replace(/\/+$/, '') || '/';
+  return h === '/' ? path === '/' : path === h || path.startsWith(h + '/');
+};
+const left = links.slice(0, 2), right = links.slice(2);
+---
+<header class="navbar_container_outter sy-nav" role="banner">
+  <nav class="section_navbar" aria-label="Main">
+    <div class="navbar_container_outter">
+      <div class="navbar_div_lines"></div>
+      <div class="navbar_link_container">
+        {left.map((l) => (
+          <a href={l.href} class:list={['link split-underline navbar_link_container nav_link_styling w-inline-block', { 'w--current': isActive(l.href) }]} aria-current={isActive(l.href) ? 'page' : undefined}>
+            <div class="navbar_number">{l.n}</div><div class="double_dash">// </div><div class="nav_home_text">{l.label}</div>
+          </a>
+        ))}
+        <a href="/" class="link-block w-inline-block" aria-label="Stockyard Studios home">
+          <img src="/images/STOCKYARD_LOGO_SY_white.png" srcset="/images/STOCKYARD_LOGO_SY_white-p-500.png 500w, /images/STOCKYARD_LOGO_SY_white.png 558w" sizes="(max-width: 479px) 24px, (max-width: 767px) 48px, (max-width: 991px) 8vw, 80px" alt="Stockyard Studios" class="sy_image" width="558" height="558" />
+        </a>
+        {right.map((l) => (
+          <a href={l.href} class:list={['link split-underline navbar_link_container nav_link_styling w-inline-block', { 'w--current': isActive(l.href) }]} aria-current={isActive(l.href) ? 'page' : undefined}>
+            <div class="navbar_number">{l.n}</div><div class="double_dash">// </div><div class="nav_home_text">{l.label}</div>
+          </a>
+        ))}
+      </div>
+      <div class="navbar_div_lines"></div>
+    </div>
+  </nav>
+</header>

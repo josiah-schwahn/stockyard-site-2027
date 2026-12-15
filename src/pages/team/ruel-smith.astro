@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import { embedUrl } from '../../lib/video';
+import { SITE } from '../../lib/site';
+const reel = embedUrl({ vimeoId: '916069833' });
+const personLd = {
+  '@context': 'https://schema.org', '@type': 'Person', name: 'Ruel Smith', jobTitle: 'Executive Creative Director',
+  worksFor: { '@id': `${SITE.url}/#studio` }, email: 'ruel@stockyardvfx.com', image: `${SITE.url}/images/Ruel_Headshot.webp`,
+  url: `${SITE.url}/team/ruel-smith/`,
+};
+---
+<Base
+  title="Ruel Smith – Executive Creative Director"
+  description="Ruel Smith, Executive Creative Director at Stockyard Studios: 20+ years in VFX and animation on Black Panther, Captain Marvel and The Jungle Book, and VFX supervision for Disney, Nike, Apple and Oakley."
+  image="/images/Ruel_Headshot.webp"
+  breadcrumbs={[{ name: 'About', path: '/about/' }, { name: 'Ruel Smith', path: '/team/ruel-smith/' }]}
+  jsonLd={[personLd]}
+>
+  <main id="main" class="sy_about_wrapper">
+    <div class="spacer-large"></div>
+    <section class="section_about">
+      <div class="container-large">
+        <div class="bio_container">
+          <div class="bio_-_reel_container" data-reveal>
+            <div class="ruel_showreel_embed sy-embed-16x9">
+              <button type="button" class="sy-embed-poster" data-video={reel} data-video-title="Mission Ranch: Lunasonde Animation">
+                <span class="sy-embed-label">MISSION RANCH: LUNASONDE ANIMATION</span>
+                <span class="sy-play" aria-hidden="true"></span>
+                <span class="sr-only">Play reel</span>
+              </button>
+            </div>
+          </div>
+          <div class="sy_bio_container" data-reveal style="--i:1">
+            <img src="/images/Ruel_Headshot.webp" alt="Ruel Smith, Executive Creative Director at Stockyard Studios" class="bio_image" />
+            <div class="spacer-large"></div>
+            <div class="sy-bio-text">
+            <h1 class="services_title">RUEL SMITH</h1>
+            <p class="mp_text">EXECUTIVE CREATIVE DIRECTOR</p>
+            <div class="spacer-small"></div>
+            <div class="sy_description_text is_profile">
+              <p>Ruel is a Creative Director with over 20 years of experience within Visual Effects and Animation. He now pools his focus to help shape and elevate the advertising industry. As an artist he has contributed on notable projects such as: Black Panther, Captain Marvel, The Jungle Book, the Daredevil TV show and Gears of War 4. As a VFX Supervisor, brands include: Disney, Nike, Apple, Oakley, Best Buy, Whoop, Honda, Toyota and Time Magazine. As a Creative Director under the Publicis Groupe, notable agency collaborations include: Leo Burnett, Saatchi &amp; Saatchi, Digitas, BBH, &amp; PXP.</p>
+              <p>In various roles as an Artist, Supervisor, and Director, he has accumulated a wealth of experience in: story development, guiding creative from concept to delivery, leadership, team building, client relations and solving complex problems.</p>
+              <p>Ruel joins Stockyard as an Executive Creative Director to help guide the company’s brand and vision from both a creative and operations standpoint.</p>
+              <blockquote>“The symbiotic alignment of People, Process and Product is vital to the success of every creative company. It’s my philosophy and north star when collaborating with a team or brand.”</blockquote>
+            </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

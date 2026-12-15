@@ -1,0 +1,14 @@
+# Old Webflow URLs -> new routes (301 keeps Google rankings and shared links working)
+/sy-work                         /work/                 301
+/sy-work/                        /work/                 301
+/sy-about                        /about/                301
+/sy-about/                       /about/                301
+/sy-contact                      /contact/              301
+/sy-contact/                     /contact/              301
+/sy-the-ranch                    /mission-ranch/        301
+/sy-the-ranch/                   /mission-ranch/        301
+/sy-about-copy                   /team/ruel-smith/      301
+/sy-about-copy/                  /team/ruel-smith/      301
+/stockyard-project-cms/:slug     /work/:slug/           301
+/stockyard-project-cms/:slug/    /work/:slug/           301
+/index.html                      /                      301

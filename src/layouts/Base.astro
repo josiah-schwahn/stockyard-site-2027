@@ -1,0 +1,129 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import VideoModal from '../components/VideoModal.astro';
+import { SITE } from '../lib/site';
+import '../styles/normalize.css';
+import '../styles/webflow.css';
+import '../styles/stockyard.css';
+import '../styles/embeds.css';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article' | 'video.other';
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+  bodyClass?: string;
+  breadcrumbs?: { name: string; path: string }[];
+}
+const {
+  title,
+  description = SITE.description,
+  image = '/og/og-default.jpg',
+  imageAlt = 'Stockyard Studios – VFX, CGI and animation studio in Bozeman, Montana',
+  type = 'website',
+  jsonLd = [],
+  noindex = false,
+  bodyClass = '',
+  breadcrumbs = [],
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), SITE.url).href;
+const ogImage = new URL(image, SITE.url).href;
+const fullTitle = title.includes('Stockyard') ? title : `${title} | Stockyard Studios`;
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': ['Organization', 'ProfessionalService'],
+  '@id': `${SITE.url}/#studio`,
+  name: SITE.name,
+  legalName: SITE.legalName,
+  alternateName: ['Stockyard VFX', 'Stockyard'],
+  url: SITE.url,
+  logo: `${SITE.url}/images/SY_PRIMARY_WHT-1.png`,
+  image: `${SITE.url}/og/og-default.jpg`,
+  description: SITE.description,
+  slogan: SITE.tagline,
+  email: SITE.email,
+  address: { '@type': 'PostalAddress', addressLocality: SITE.locality, addressRegion: SITE.region, addressCountry: SITE.country },
+  geo: { '@type': 'GeoCoordinates', latitude: SITE.geo.lat, longitude: SITE.geo.lng },
+  areaServed: [{ '@type': 'State', name: 'Montana' }, { '@type': 'Country', name: 'United States' }],
+  knowsAbout: ['Visual effects', 'VFX compositing', 'CGI', '3D product visualization', 'Motion graphics', 'Animation', 'On-set VFX supervision', 'Post-production', 'Commercial VFX'],
+  sameAs: [SITE.socials.instagram, SITE.socials.linkedin],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Studio services',
+    itemListElement: SITE.services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s, areaServed: 'United States' } })),
+  },
+};
+const website = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE.url}/#website`, url: SITE.url, name: SITE.name, publisher: { '@id': `${SITE.url}/#studio` } };
+const crumbs = breadcrumbs.length
+  ? [{
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [{ name: 'Home', path: '/' }, ...breadcrumbs].map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, item: new URL(b.path, SITE.url).href })),
+    }]
+  : [];
+const graph = [org, website, ...crumbs, ...jsonLd];
+---
+<!doctype html>
+<html lang="en" class="w-mod-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#000000" />
+    <meta name="geo.region" content="US-MT" />
+    <meta name="geo.placename" content="Bozeman, Montana" />
+
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="icon" href="/images/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/images/webclip.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM summary" />
+
+    <link rel="preconnect" href="https://use.typekit.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://use.typekit.net/lza0axc.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo:wght@300..800&display=swap" />
+    <link rel="preload" href="/fonts/Sk-Modernist-Regular.otf" as="font" type="font/otf" crossorigin />
+
+    {graph.map((g) => <script type="application/ld+json" set:html={JSON.stringify(g)} />)}
+    <ClientRouter fallback="swap" />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a class="sr-only sy-skip" href="#main">Skip to content</a>
+    <Nav />
+    <slot name="hero" />
+    <div class="main-wrapper">
+      <slot />
+      <Footer />
+    </div>
+    <VideoModal />
+    <script>
+      import '../scripts/site.ts';
+    </script>
+  </body>
+</html>

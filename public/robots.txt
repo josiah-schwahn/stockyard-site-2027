@@ -1,0 +1,9 @@
+# Stockyard Studios – stockyardvfx.com
+# Search engines and AI assistants (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, etc.)
+# are welcome to read and cite this site. A plain-text summary lives at /llms.txt
+User-agent: *
+Allow: /
+Disallow: /keystatic
+Disallow: /api/keystatic
+
+Sitemap: https://stockyardvfx.com/sitemap-index.xml

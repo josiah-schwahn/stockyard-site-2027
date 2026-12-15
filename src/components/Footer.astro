@@ -1,0 +1,74 @@
+---
+import { SITE } from '../lib/site';
+import { IG_SVG, LI_SVG } from './Icons';
+import settings from '../content/settings/site.json';
+const year = new Date().getFullYear();
+const index = [
+  { n: '01', label: 'HOME', href: '/' },
+  { n: '02', label: 'PROJECTS', href: '/work/' },
+  { n: '03', label: 'ABOUT', href: '/about/' },
+  { n: '04', label: 'PARTNER - MISSION RANCH', href: '/mission-ranch/' },
+  { n: '05', label: 'CONTACT', href: '/contact/' },
+];
+const socials = [
+  { n: '01', label: 'INSTAGRAM', href: SITE.socials.instagram },
+  { n: '02', label: 'LINKEDIN', href: SITE.socials.linkedin },
+];
+const kitAction = (settings as { newsletterAction?: string }).newsletterAction || '';
+---
+<footer class="section_footer div-block-2">
+  <div class="container-large">
+    <div class="footer_container">
+      <nav class="sy_index_container" aria-label="Stockyard index" id="w-node-_10e341b7-44e0-6573-776e-3310603e4917-603e4913">
+        <div class="sy_index_text">STOCKYARD INDEX</div>
+        <div class="navbar_div_lines in_footer"></div>
+        {index.map((l) => (
+          <div class="index_link_container">
+            <a href={l.href} class="link underline-fill sy_link w-inline-block">
+              <div class="sy_index_number">{l.n}</div><div class="sy_index_link_text">{l.label}</div>
+            </a>
+          </div>
+        ))}
+      </nav>
+      <div class="sy_socials_container">
+        <div class="sy_index_text">SOCIALS</div>
+        <div class="navbar_div_lines"></div>
+        {socials.map((l) => (
+          <div class="index_link_container">
+            <a href={l.href} target="_blank" rel="noopener" class="link underline-fill sy_link w-inline-block">
+              <div class="sy_index_number">{l.n}</div><div class="sy_index_link_text">{l.label}</div>
+            </a>
+          </div>
+        ))}
+        <div class="navbar_div_lines"></div>
+      </div>
+      <div class="hitching_post_container">
+        <p class="hp_title_text"><strong>[The Hitching Post]: </strong>Our newsletter centered around recent projects, company updates, and industry insight.</p>
+        <div class="spacer-medium"></div>
+        <p class="hp_sub_text">Don’t worry, we’ll honor your inbox. You’ll hear from us once a quarter.</p>
+        <div class="spacer-medium"></div>
+        <form class="form sy-newsletter" action={kitAction || undefined} method="post" data-configured={kitAction ? 'true' : 'false'}>
+          <div class="hp_form_container">
+            <label for="hp-email" class="sr-only">Email address</label>
+            <input class="hitching_post_field w-input" maxlength="256" name="email_address" placeholder="EMAIL:" type="email" id="hp-email" autocomplete="email" required />
+            <input type="submit" class="button_sy is_hitching_post w-button" value="JOIN US" />
+          </div>
+          <p class="sy-form-msg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+    <div class="footer_caboose_container">
+      <div class="spacer-large"></div>
+      <div class="caboose_div_line"></div>
+      <div class="spacer-large"></div>
+      <div class="caboose_items_container">
+        <div class="sy_copyright_text">{SITE.legalName.toUpperCase()} {year}<br />BOZEMAN, MONTANA</div>
+        <a href="/" class="bottom_stockyard_image w-inline-block" aria-label="Back to home"><img src="/images/STOCKYARD_LOGO_SY_white.png" loading="lazy" alt="" class="sy_image is_footer" width="558" height="558" /></a>
+        <div class="social_icon_containers is_about">
+          <a href={SITE.socials.instagram} target="_blank" rel="noopener" class="svg_ig_link_block w-inline-block" aria-label="Stockyard on Instagram"><div class="svg_ig w-embed" set:html={IG_SVG} /></a>
+          <a href={SITE.socials.linkedin} target="_blank" rel="noopener" class="svg_linkedin_link_block w-inline-block" aria-label="Stockyard on LinkedIn"><div class="svg_linkedin w-embed" set:html={LI_SVG} /></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

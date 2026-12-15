@@ -1,0 +1,14 @@
+---
+import Arrows from './Arrows.astro';
+---
+<!-- One shared player. Any element with data-video="<embed url>" opens it; the iframe loads only on click. -->
+<dialog class="sy-video-modal" aria-label="Video player">
+  <div class="sy-video-modal__inner">
+    <button type="button" class="button_full_page is_return sy-video-close" data-video-close>
+      <Arrows class="is_90 is_return" />
+      <span class="button_full_page_text">RETURN</span>
+      <Arrows class="is_90 is_return" />
+    </button>
+    <div class="sy-video-frame"></div>
+  </div>
+</dialog>
