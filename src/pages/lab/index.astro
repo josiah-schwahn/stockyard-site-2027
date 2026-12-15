@@ -1,0 +1,112 @@
+---
+// Design-direction previews (not linked, noindex). Delete once a direction is chosen.
+import Base from '../../layouts/Base.astro';
+import Arrows from '../../components/Arrows.astro';
+import { Image } from 'astro:assets';
+import { getProjects } from '../../lib/projects';
+import { DISCIPLINE_LABELS } from '../../lib/site';
+const projects = await getProjects();
+const pick = projects.filter((p) => p.data.thumbnail).slice(0, 6);
+const layout = ['is-wide', 'is-right', 'is-left', 'is-center', 'is-wide-right', 'is-left'];
+const pad = (n: number) => String(n).padStart(3, '0');
+---
+<Base title="Design directions (preview)" noindex>
+  <main id="main" class="sy-page lab">
+    <p class="lab-tag">DIRECTION A // EDITORIAL. Statement, big type, staggered work</p>
+    <section class="labA-hero">
+      <h2 class="labA-statement" data-split>Stockyard is a visual effects studio from the foothills of Montana, building CGI, VFX and animation for brands that want the frame to hold up.</h2>
+      <div class="labA-meta"><span>BOZEMAN, MT</span><span>45.6770° N  111.0429° W</span><span>EST. MONTANA</span></div>
+    </section>
+    <div class="labA-marquee" aria-hidden="true"><div class="labA-track">
+      {[0, 1].map(() => <span>SELECTED WORK <Arrows class="is_90 labA-arrow" /> CG // VFX // GFX <Arrows class="is_90 labA-arrow" /> </span>)}
+    </div></div>
+    <section class="labA-work">
+      {pick.map((p, i) => (
+        <a href={`/work/${p.id}/`} class:list={['labA-item', layout[i]]} data-reveal>
+          <div class="labA-frame">
+            <Image src={p.data.thumbnail!} alt={p.data.thumbnailAlt} widths={[800, 1400]} sizes="70vw" />
+            <span class="b tl"></span><span class="b tr"></span><span class="b bl"></span><span class="b br"></span>
+          </div>
+          <div class="labA-cap"><span>[ {p.data.brand.toUpperCase()} ] – {p.data.title.toUpperCase()}</span><span>{p.data.disciplines.map((d) => DISCIPLINE_LABELS[d]).join(' / ')}</span></div>
+        </a>
+      ))}
+    </section>
+
+    <p class="lab-tag">DIRECTION B // FIELD INDEX. Numbered project index with hover preview</p>
+    <section class="labB">
+      <div class="labB-preview" aria-hidden="true">
+        <div class="labB-frame">
+          {pick.map((p, i) => <Image src={p.data.thumbnail!} alt="" widths={[900]} sizes="45vw" data-i={i} class:list={{ on: i === 0 }} />)}
+          <span class="b tl"></span><span class="b tr"></span><span class="b bl"></span><span class="b br"></span>
+        </div>
+        <div class="labB-loc">BRIDGER RANGE, MONTANA<br />45.6770° N  111.0429° W</div>
+      </div>
+      <ol class="labB-list">
+        {projects.slice(0, 12).map((p, i) => (
+          <li><a href={`/work/${p.id}/`} data-i={i % pick.length} class="labB-row">
+            <span class="n">[{pad(projects.length - i)}]</span>
+            <span class="c">{p.data.brand.toUpperCase()}</span>
+            <span class="t">{p.data.title.toUpperCase()}</span>
+            <span class="d">{p.data.disciplines.map((d) => DISCIPLINE_LABELS[d]).join(' / ')}</span>
+            <span class="y">{p.data.year ?? ''}</span>
+          </a></li>
+        ))}
+      </ol>
+    </section>
+  </main>
+  <script>
+    document.addEventListener('astro:page-load', () => {
+      const imgs = document.querySelectorAll<HTMLElement>('.labB-frame img');
+      document.querySelectorAll<HTMLElement>('.labB-row').forEach((r) => {
+        const show = () => imgs.forEach((im) => im.classList.toggle('on', im.dataset.i === r.dataset.i));
+        r.addEventListener('mouseenter', show); r.addEventListener('focus', show);
+      });
+    });
+  </script>
+</Base>
+<style is:global>
+  .lab { padding-top: 6rem; }
+  .lab-tag { font-family: mundial, sans-serif; font-size: .7rem; letter-spacing: .12em; opacity: .55; border-top: 1px solid #fff3; padding-top: 1rem; margin: 4rem 0 3rem; }
+  .labA-hero { max-width: 1100px; }
+  .labA-statement { font-family: mundial, sans-serif; font-size: clamp(2rem, 5.2vw, 5rem); line-height: 1.02; letter-spacing: -.02em; }
+  .labA-meta { display: flex; gap: 2.5rem; margin-top: 2rem; font-size: .7rem; letter-spacing: .12em; opacity: .7; flex-wrap: wrap; }
+  .labA-marquee { overflow: hidden; margin: 6rem -3rem 4rem; }
+  .labA-track { display: flex; width: max-content; animation: sy-marquee 30s linear infinite; font-family: mundial, sans-serif; font-size: clamp(4rem, 11vw, 10rem); line-height: 1; white-space: nowrap; }
+  .labA-track > span { display: inline-flex; align-items: center; gap: 3rem; padding-right: 3rem; }
+  .labA-arrow { width: clamp(3rem, 7vw, 6rem) !important; color: #fff; }
+  .labA-work { display: grid; grid-template-columns: repeat(12, 1fr); row-gap: 9rem; }
+  .labA-item { color: #fff; text-decoration: none; }
+  .labA-item.is-wide { grid-column: 2 / 12; }
+  .labA-item.is-right { grid-column: 7 / 13; }
+  .labA-item.is-left { grid-column: 1 / 7; }
+  .labA-item.is-center { grid-column: 4 / 10; }
+  .labA-item.is-wide-right { grid-column: 4 / 13; }
+  .labA-frame, .labB-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+  .labA-frame img, .labB-frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--sy-ease), opacity .5s; }
+  .labA-item:hover .labA-frame img { transform: scale(1.04); }
+  .b { position: absolute; width: 14px; height: 14px; border-color: #fff; border-style: solid; transition: transform .5s var(--sy-ease); }
+  .b.tl { top: 8px; left: 8px; border-width: 1px 0 0 1px; } .b.tr { top: 8px; right: 8px; border-width: 1px 1px 0 0; }
+  .b.bl { bottom: 8px; left: 8px; border-width: 0 0 1px 1px; } .b.br { bottom: 8px; right: 8px; border-width: 0 1px 1px 0; }
+  .labA-item:hover .b.tl { transform: translate(6px, 6px); } .labA-item:hover .b.tr { transform: translate(-6px, 6px); }
+  .labA-item:hover .b.bl { transform: translate(6px, -6px); } .labA-item:hover .b.br { transform: translate(-6px, -6px); }
+  .labA-cap { display: flex; justify-content: space-between; gap: 1rem; margin-top: .8rem; font-family: mundial, sans-serif; font-size: .72rem; letter-spacing: .06em; }
+  .labA-cap span:last-child { opacity: .55; }
+  .labB { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; min-height: 80vh; }
+  .labB-preview { position: sticky; top: 7rem; }
+  .labB-frame img { position: absolute; inset: 0; opacity: 0; }
+  .labB-frame img.on { opacity: 1; }
+  .labB-loc { margin-top: 1rem; font-size: .7rem; letter-spacing: .12em; opacity: .6; }
+  .labB-list { list-style: none; margin: 0; padding: 0; font-family: mundial, sans-serif; font-size: .78rem; letter-spacing: .06em; }
+  .labB-row { display: grid; grid-template-columns: 4rem 1.2fr 1.4fr 1fr 3rem; gap: 1rem; padding: .9rem .25rem; border-bottom: 1px solid #ffffff30; color: #fff; text-decoration: none; position: relative; transition: padding-left .4s var(--sy-ease), background-color .3s; }
+  .labB-list li:first-child .labB-row { border-top: 1px solid #ffffff30; }
+  .labB-row .n, .labB-row .d, .labB-row .y { opacity: .5; }
+  .labB-row:hover, .labB-row:focus-visible { padding-left: 1rem; background: #ffffff0d; }
+  .labB-row:hover .n { opacity: 1; }
+  @media (max-width: 479px) { .labA-marquee { margin: 4rem -2rem 3rem; } }
+  @media (max-width: 767px) {
+    .labA-work { display: flex; flex-direction: column; gap: 4rem; }
+    .labB { grid-template-columns: 1fr; }
+    .labB-preview { position: relative; top: 0; }
+    .labB-row { grid-template-columns: 3rem 1fr 1fr; } .labB-row .d, .labB-row .y { display: none; }
+  }
+</style>

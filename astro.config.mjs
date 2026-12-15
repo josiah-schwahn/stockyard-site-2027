@@ -18,7 +18,7 @@ export default defineConfig({
     react(),
     markdoc(),
     keystatic(),
-    sitemap({ filter: (page) => !page.includes('/keystatic') }),
+    sitemap({ filter: (page) => !page.includes('/keystatic') && !page.includes('/lab') }),
   ],
   build: { inlineStylesheets: 'auto' },
   prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },

@@ -5,5 +5,6 @@ User-agent: *
 Allow: /
 Disallow: /keystatic
 Disallow: /api/keystatic
+Disallow: /lab
 
 Sitemap: https://stockyardvfx.com/sitemap-index.xml
