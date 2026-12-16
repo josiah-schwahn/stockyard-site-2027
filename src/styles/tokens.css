@@ -1,0 +1,73 @@
+/* =====================================================================
+   Stockyard design tokens. Pulled from the current Webflow build
+   (stockyard.css + site.css) on 2026-12-16 and snapped to one scale.
+   Real pages adopt these component by component, after sign-off on /lab.
+   Typeface: Mundial (Adobe kit lza0axc) ONLY.
+   ===================================================================== */
+:root {
+  /* ---- colour ---- */
+  --sy-black: #000;
+  --sy-white: #fff;
+  --sy-navy: #010310;              /* nav panel + dark text on white */
+  --sy-navy-glass: #01031280;      /* button_sy fill over video */
+  --sy-line: rgba(255, 255, 255, .85);
+  --sy-line-soft: rgba(255, 255, 255, .19);
+  --sy-line-grey: #4b4b4b;         /* category tag border */
+  --sy-text-dim: rgba(255, 255, 255, .55);
+  --sy-hover-wash: rgba(255, 255, 255, .12);
+  /* team card corner accents (Meet the team) */
+  --sy-accent-orange: #ff9d00;
+  --sy-accent-gold: #ffca75;
+  --sy-accent-magenta: #f124f1;
+  --sy-accent-green: #1ce13d;
+  --sy-accent-red: #ff5050;
+
+  /* ---- type (Mundial) ---- */
+  --sy-font: mundial, sans-serif;
+  --sy-fs-micro: .75rem;                                   /* 12: labels, tags, meta */
+  --sy-fs-small: .875rem;                                  /* 14 */
+  --sy-fs-body: 1rem;                                      /* 16: never smaller on mobile */
+  --sy-fs-lead: clamp(1.125rem, 1rem + .5vw, 1.5rem);      /* 18 to 24 */
+  --sy-fs-h3: clamp(1.5rem, 1.2rem + 1vw, 2rem);           /* 24 to 32 */
+  --sy-fs-h2: clamp(2rem, 1.4rem + 2.4vw, 3rem);           /* 32 to 48 */
+  --sy-fs-h1: clamp(2.5rem, 1.5rem + 4vw, 4rem);           /* 40 to 64 */
+  --sy-fs-display: clamp(3.5rem, 2rem + 7vw, 7rem);        /* 56 to 112 */
+  --sy-lh-tight: 1.02;
+  --sy-lh-heading: 1.1;
+  --sy-lh-body: 1.5;
+  --sy-track-label: .12em;
+  --sy-track-button: .06em;
+
+  /* ---- spacing (4/8/12/16/24/32/48/64/96/128) ---- */
+  --sy-space-1: .25rem;
+  --sy-space-2: .5rem;
+  --sy-space-3: .75rem;
+  --sy-space-4: 1rem;
+  --sy-space-5: 1.5rem;
+  --sy-space-6: 2rem;
+  --sy-space-7: 3rem;
+  --sy-space-8: 4rem;
+  --sy-space-9: 6rem;
+  --sy-space-10: 8rem;
+  --sy-gutter: clamp(1rem, 4vw, 3rem);                     /* page side padding */
+  --sy-section: clamp(4rem, 3rem + 5vw, 8rem);             /* section top/bottom */
+
+  /* ---- sizing ---- */
+  --sy-tap: 2.75rem;                                       /* 44px minimum tap target */
+  --sy-button-h: 3rem;                                     /* full-page CTA height */
+  --sy-border: 1px;
+  --sy-max: 1920px;
+
+  /* ---- motion ---- */
+  --sy-ease: cubic-bezier(0.2, 1, 0.8, 1);                 /* signature ease-out */
+  --sy-ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --sy-ease-arrow: cubic-bezier(.9, 0, .1, 1);
+  --sy-dur-fast: .2s;                                      /* colour, border */
+  --sy-dur-base: .35s;                                     /* buttons, wipes */
+  --sy-dur-slow: .6s;                                      /* image filters */
+  --sy-dur-reveal: .9s;                                    /* scroll reveals */
+  --sy-stagger: 80ms;
+}
+/* Breakpoints (CSS vars can't drive @media, so these are the agreed values):
+   mobile <=479 · landscape <=767 · tablet <=991 · desktop 992+ · large >=1440 · xl >=1920
+   Test widths: 375, 768, 1024, 1440, 1920 */

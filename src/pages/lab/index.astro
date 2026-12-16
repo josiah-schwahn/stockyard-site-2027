@@ -9,9 +9,120 @@ const projects = await getProjects();
 const pick = projects.filter((p) => p.data.thumbnail).slice(0, 6);
 const layout = ['is-wide', 'is-right', 'is-left', 'is-center', 'is-wide-right', 'is-left'];
 const pad = (n: number) => String(n).padStart(3, '0');
+const swatches = [
+  ['--sy-black', '#000', 'Page background'], ['--sy-white', '#fff', 'Type, lines, CTA fill'], ['--sy-navy', '#010310', 'Nav panel, dark text'],
+  ['--sy-navy-glass', '#010312 / 50%', 'Showreel button fill'], ['--sy-line-grey', '#4b4b4b', 'Tag border'], ['--sy-text-dim', 'white / 55%', 'Meta, captions'],
+  ['--sy-accent-orange', '#ff9d00', 'Team corners'], ['--sy-accent-gold', '#ffca75', 'Team corners'], ['--sy-accent-magenta', '#f124f1', 'Team corners'],
+  ['--sy-accent-green', '#1ce13d', 'Team corners'], ['--sy-accent-red', '#ff5050', 'Team corners'],
+];
+const typeScale = [
+  ['display', '56 to 112', 'STOCKYARD'], ['h1', '40 to 64', 'Visual effects from Montana'], ['h2', '32 to 48', 'Selected work'],
+  ['h3', '24 to 32', 'Sig Sauer // Romeo 8T'], ['lead', '18 to 24', 'CGI, VFX and animation for brands that want the frame to hold up.'],
+  ['body', '16', 'Body copy sits at 16px minimum on every screen so it stays readable on a phone.'], ['small', '14', 'Client: Sig Sauer · 2025 · Stockyard Studios, Bozeman MT'],
+  ['micro', '12', '01 // HOME   [ CG/3D ]   45.6770° N'],
+];
+const spaces = [[1, 4], [2, 8], [3, 12], [4, 16], [5, 24], [6, 32], [7, 48], [8, 64], [9, 96], [10, 128]];
+const states = ['Default', 'Hover', 'Focus'];
+const stateCls = ['', 'is-h', 'is-f'];
 ---
 <Base title="Design directions (preview)" noindex>
   <main id="main" class="sy-page lab">
+    <header class="labK-intro">
+      <p class="lab-tag" style="margin-top:0">STOCKYARD COMPONENT LAB // NOT PUBLIC</p>
+      <h1 class="labK-title">Components for sign-off</h1>
+      <p class="labK-note">Each block shows what the live site does today and, where something is off, a proposed fix next to it. Nothing here touches real pages until you sign off. Reply in the thread with the block number and "keep", "use proposed", or your change.</p>
+      <ol class="labK-toc"><li><a href="#k-tokens">01 // Tokens</a></li><li><a href="#k-buttons">02 // Buttons</a></li><li><a href="#k-header">03 // Header</a> <span>(waiting on Figma)</span></li><li><a href="#k-directions">Layout directions A / B</a></li></ol>
+    </header>
+
+    <section id="k-tokens" class="labK">
+      <p class="lab-tag">01 // TOKENS. Colour, type, spacing, motion, breakpoints</p>
+      <h2 class="labK-h">01.1 Colour</h2>
+      <div class="labK-swatches">
+        {swatches.map(([v, hex, use]) => <div class="labK-sw"><span class="chip" style={`background:var(${v})`}></span><code>{v}</code><span>{hex}</span><span class="dim">{use}</span></div>)}
+      </div>
+      <h2 class="labK-h">01.2 Type // Mundial only, fluid between 375 and 1920</h2>
+      <div class="labK-type">
+        {typeScale.map(([k, px, sample]) => <div class="labK-row"><span class="dim">--sy-fs-{k}<br />{px}px</span><span style={`font-size:var(--sy-fs-${k});line-height:${['display','h1'].includes(k) ? 'var(--sy-lh-tight)' : k.startsWith('h') ? 'var(--sy-lh-heading)' : 'var(--sy-lh-body)'}`}>{sample}</span></div>)}
+      </div>
+      <p class="labK-flag">Today the CSS has over 30 different font sizes (from 4.8px up to 176px). This scale replaces them with 8.</p>
+      <h2 class="labK-h">01.3 Spacing // 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96 / 128</h2>
+      <div class="labK-space">
+        {spaces.map(([n, px]) => <div><span class="bar" style={`width:var(--sy-space-${n})`}></span><code>--sy-space-{n}</code><span class="dim">{px}px</span></div>)}
+      </div>
+      <p class="labK-flag">Off-scale values in use today: 20px, 36px, 40px, 45px, 54px, 56px, 80px. They snap to the nearest step when each component is rebuilt.</p>
+      <h2 class="labK-h">01.4 Motion</h2>
+      <div class="labK-motion">
+        {[['--sy-ease', 'Signature ease-out (hovers, reveals)'], ['--sy-ease-io', 'In-out (lines drawing)'], ['--sy-ease-arrow', 'Chevron pulse']].map(([v, use]) => (
+          <div class="labK-mo"><div class="track"><span class="dot" style={`transition-timing-function:var(${v})`}></span></div><code>{v}</code><span class="dim">{use}</span></div>
+        ))}
+        <p class="dim labK-small">Durations: fast 200ms (colour), base 350ms (buttons), slow 600ms (image), reveal 900ms with 80ms stagger. Hover the tracks to play.</p>
+      </div>
+      <h2 class="labK-h">01.5 Breakpoints</h2>
+      <div class="labK-bps">
+        {[['Mobile', '≤ 479', 375], ['Landscape', '≤ 767', 768], ['Tablet', '≤ 991', 1024], ['Desktop', '992+', 1440], ['XL', '≥ 1920', 1920]].map(([n, r, t]) => <div><b>{n}</b><span>{r}</span><span class="dim">test at {t}</span></div>)}
+      </div>
+      <p class="labK-now">You are viewing at <b class="labK-vw">—</b> px wide.</p>
+    </section>
+
+    <section id="k-buttons" class="labK">
+      <p class="lab-tag">02 // BUTTONS. Current on the left, proposed on the right. Hover and focus columns are frozen so you can compare</p>
+
+      <h2 class="labK-h">02.1 Full-page CTA <span class="dim">(SEE FULL PROJECT PAGE, CONTACT US, OUR STORY)</span></h2>
+      <div class="labK-states">
+        {states.map((st, i) => <div><span class="dim labK-small">{st}</span>
+          <span class:list={['button_full_page sy-cta', stateCls[i]]}><Arrows class="is_90" /><span class="button_full_page_text">SEE FULL PROJECT PAGE</span><Arrows class="is_90" /></span></div>)}
+      </div>
+      <p class="labK-verdict">Proposed: <b>keep</b>. Ink wipe from the bottom, white type, letter-spacing opens. Already 48px tall.</p>
+
+      <h2 class="labK-h">02.2 Showreel button <span class="dim">(hero 2026 SHOWREEL, service tiles)</span></h2>
+      <div class="labK-cmp">
+        <div><span class="dim labK-small">CURRENT</span><div class="labK-states labK-onvideo">
+          {states.map((st, i) => <div><span class="dim labK-small">{st}</span><span class:list={['button_sy', i === 1 && 'is-hcur']}><span class="button_svg_flex_container"><img src="/images/play.svg" alt="" class="button_svg" /></span><span class="button_text_sk">2026 SHOWREEL</span></span></div>)}
+        </div></div>
+        <div><span class="dim labK-small">PROPOSED</span><div class="labK-states labK-onvideo">
+          {states.map((st, i) => <div><span class="dim labK-small">{st}</span><span class:list={['button_sy k-sy', stateCls[i]]}><span class="button_svg_flex_container"><img src="/images/play.svg" alt="" class="button_svg" /></span><span class="button_text_sk">2026 SHOWREEL</span></span></div>)}
+        </div></div>
+      </div>
+      <p class="labK-verdict">Fixes: border is 0.8px today and renders blurry on some screens (now a crisp 1px). Proposed keeps the white invert on hover, adds a visible keyboard focus ring (none today), and locks the height at 48px so hero and tile buttons match.</p>
+
+      <h2 class="labK-h">02.3 Work filter chips</h2>
+      <div class="labK-cmp">
+        <div><span class="dim labK-small">CURRENT (36px tall)</span><div class="labK-states">
+          {states.map((st, i) => <div><span class="dim labK-small">{st}</span><span class:list={['filter_radio-group radio-button-label', i === 1 && 'is-hcur']}>CG/3D</span></div>)}
+        </div></div>
+        <div><span class="dim labK-small">PROPOSED (44px tall)</span><div class="labK-states">
+          {states.map((st, i) => <div><span class="dim labK-small">{st}</span><span class:list={['k-chip', stateCls[i]]}>CG/3D</span></div>)}
+          <div><span class="dim labK-small">Selected</span><span class="k-chip" aria-pressed="true">CG/3D</span></div>
+        </div></div>
+      </div>
+      <p class="labK-verdict">Fixes: 36px is under the 44px thumb minimum. Proposed adds the tap height, a focus ring, and a faster 200ms fill.</p>
+
+      <h2 class="labK-h">02.4 Discipline tags</h2>
+      <div class="labK-cmp">
+        <div><span class="dim labK-small">CURRENT</span><div class="labK-states">
+          <div><span class="dim labK-small">Project page</span><ul class="category_tag_container"><li><a class="category_tag" href="#k-buttons">CG/3D</a></li><li><a class="category_tag" href="#k-buttons">VFX</a></li></ul></div>
+          <div><span class="dim labK-small">Work card (9.6px)</span><ul class="category_tag_container"><li><span class="category_tag is_work_page">CG/3D</span></li><li><span class="category_tag is_work_page">VFX</span></li></ul></div>
+        </div></div>
+        <div><span class="dim labK-small">PROPOSED</span><div class="labK-states">
+          <div><span class="dim labK-small">Project page</span><ul class="category_tag_container"><li><a class="k-tag" href="#k-buttons">CG/3D</a></li><li><a class="k-tag is-h" href="#k-buttons">VFX</a></li></ul></div>
+          <div><span class="dim labK-small">Work card (12px)</span><ul class="category_tag_container"><li><span class="k-tag is-sm">CG/3D</span></li><li><span class="k-tag is-sm">VFX</span></li></ul></div>
+        </div></div>
+      </div>
+      <p class="labK-verdict">Fixes: card tags are 9.6px today, too small to read on a phone. Proposed sets them at 12px with the same grey border.</p>
+
+      <h2 class="labK-h">02.5 Text link <span class="dim">(new: footer, credits, body copy)</span></h2>
+      <div class="labK-states">
+        {states.map((st, i) => <div><span class="dim labK-small">{st}</span><a href="#k-buttons" class:list={['k-link', stateCls[i]]}>hello@stockyardvfx.com</a></div>)}
+      </div>
+      <p class="labK-verdict">Proposed: a 1px underline that draws in left to right on hover. Today links have no hover.</p>
+    </section>
+
+    <section id="k-header" class="labK">
+      <p class="lab-tag">03 // HEADER. Waiting on your Figma frame</p>
+      <p class="labK-note">Next up once your Figma frames land. Hover states, footer and the loading screen follow in that order.</p>
+    </section>
+
+    <div id="k-directions"></div>
     <p class="lab-tag">DIRECTION A // EDITORIAL. Statement, big type, staggered work</p>
     <section class="labA-hero">
       <h2 class="labA-statement" data-split>Stockyard is a visual effects studio from the foothills of Montana, building CGI, VFX and animation for brands that want the frame to hold up.</h2>
@@ -56,6 +167,8 @@ const pad = (n: number) => String(n).padStart(3, '0');
   </main>
   <script>
     document.addEventListener('astro:page-load', () => {
+      const vw = document.querySelector('.labK-vw');
+      if (vw) { const upd = () => (vw.textContent = String(window.innerWidth)); upd(); window.addEventListener('resize', upd); }
       const imgs = document.querySelectorAll<HTMLElement>('.labB-frame img');
       document.querySelectorAll<HTMLElement>('.labB-row').forEach((r) => {
         const show = () => imgs.forEach((im) => im.classList.toggle('on', im.dataset.i === r.dataset.i));
@@ -65,6 +178,76 @@ const pad = (n: number) => String(n).padStart(3, '0');
   </script>
 </Base>
 <style is:global>
+  /* ---- component lab ---- */
+  .labK-intro { max-width: 52rem; }
+  .labK-title { font-family: var(--sy-font); font-size: var(--sy-fs-h1); line-height: var(--sy-lh-tight); font-weight: 400; margin: 0 0 var(--sy-space-5); }
+  .labK-note { font-size: var(--sy-fs-body); line-height: var(--sy-lh-body); color: var(--sy-text-dim); max-width: 40rem; }
+  .labK-toc { list-style: none; padding: 0; margin: var(--sy-space-6) 0 0; display: flex; flex-wrap: wrap; gap: var(--sy-space-3) var(--sy-space-6); font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); }
+  .labK-toc a { color: #fff; } .labK-toc span { color: var(--sy-text-dim); }
+  .labK { font-family: var(--sy-font); }
+  .labK-h { font-size: var(--sy-fs-small); font-weight: 400; letter-spacing: var(--sy-track-button); text-transform: uppercase; margin: var(--sy-space-8) 0 var(--sy-space-5); }
+  .labK .dim { color: var(--sy-text-dim); }
+  .labK-small { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); display: block; margin-bottom: var(--sy-space-3); }
+  .labK code { font-family: ui-monospace, monospace; font-size: var(--sy-fs-micro); }
+  .labK-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--sy-space-5); }
+  .labK-sw { display: grid; gap: var(--sy-space-1); font-size: var(--sy-fs-micro); }
+  .labK-sw .chip { aspect-ratio: 3 / 2; border: 1px solid var(--sy-line-soft); margin-bottom: var(--sy-space-2); }
+  .labK-row { display: grid; grid-template-columns: 8rem 1fr; gap: var(--sy-space-5); align-items: baseline; padding: var(--sy-space-4) 0; border-bottom: 1px solid var(--sy-line-soft); font-size: var(--sy-fs-micro); }
+  .labK-row > span:last-child { overflow-wrap: anywhere; }
+  .labK-flag { font-size: var(--sy-fs-small); margin-top: var(--sy-space-4); color: var(--sy-accent-gold); }
+  .labK-space > div { display: grid; grid-template-columns: 8.5rem 8rem 1fr; align-items: center; gap: var(--sy-space-4); padding: var(--sy-space-1) 0; font-size: var(--sy-fs-micro); }
+  .labK-space .bar { display: block; height: var(--sy-space-4); background: #fff; grid-column: 1; }
+  .labK-motion { display: grid; gap: var(--sy-space-4); }
+  .labK-mo { display: grid; grid-template-columns: minmax(10rem, 24rem) 9rem 1fr; gap: var(--sy-space-4); align-items: center; font-size: var(--sy-fs-micro); }
+  .labK-mo .track { height: var(--sy-tap); border: 1px solid var(--sy-line-soft); position: relative; }
+  .labK-mo .dot { position: absolute; top: 50%; left: 6px; width: 10px; height: 10px; background: #fff; translate: 0 -50%; transition: left 1.2s; }
+  .labK-mo .track:hover .dot { left: calc(100% - 16px); }
+  .labK-bps { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--sy-space-4); }
+  .labK-bps > div { display: grid; gap: var(--sy-space-1); border-top: 1px solid var(--sy-line); padding-top: var(--sy-space-3); font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-button); }
+  .labK-now { font-size: var(--sy-fs-micro); margin-top: var(--sy-space-5); color: var(--sy-text-dim); }
+  .labK-states { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--sy-space-5); align-items: end; }
+  .labK-states .button_full_page { min-width: 0; }
+  .labK-states .category_tag_container { display: flex; justify-content: flex-start; gap: var(--sy-space-2); margin: 0; }
+  .labK-states .filter_radio-group { width: max-content; }
+  .labK-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sy-space-7); }
+  .labK-cmp > div { min-width: 0; }
+  .labK-onvideo { background: linear-gradient(135deg, #2a2f3a, #0d0f14 60%, #3b2a1a); padding: var(--sy-space-5); }
+  .labK-onvideo .button_sy { position: relative; transform: none; inset: auto; width: max-content; }
+  .labK-verdict { font-size: var(--sy-fs-small); line-height: var(--sy-lh-body); margin-top: var(--sy-space-4); max-width: 46rem; color: var(--sy-text-dim); }
+  .labK-verdict b { color: #fff; font-weight: 400; }
+  /* frozen states for comparison */
+  .sy-cta.is-h::before { transform: scaleY(1); }
+  .sy-cta.is-h .button_full_page_text, .sy-cta.is-h .sy-arrows { color: #fff; }
+  .sy-cta.is-h .button_full_page_text { letter-spacing: .08em; }
+  .sy-cta.is-f { outline: 2px solid #fff; outline-offset: 3px; }
+  .button_sy.is-hcur { background: #fff; } .button_sy.is-hcur .button_text_sk { color: #000; } .button_sy.is-hcur .button_svg { filter: invert(1); }
+  .filter_radio-group.radio-button-label.is-hcur { background: var(--sy-hover-wash); }
+  /* proposed: showreel button */
+  .k-sy { border: var(--sy-border) solid #fff; min-height: var(--sy-button-h); transition: background-color var(--sy-dur-base) var(--sy-ease), color var(--sy-dur-base); }
+  .k-sy .button_text_sk { transition: color var(--sy-dur-base); letter-spacing: var(--sy-track-button); }
+  .k-sy .button_svg { transition: filter var(--sy-dur-base); }
+  .k-sy:hover, .k-sy.is-h { background: #fff; } .k-sy:hover .button_text_sk, .k-sy.is-h .button_text_sk { color: #000; } .k-sy:hover .button_svg, .k-sy.is-h .button_svg { filter: invert(1); }
+  .k-sy.is-f, .k-sy:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  /* proposed: chips */
+  .k-chip { display: inline-flex; align-items: center; justify-content: center; min-height: var(--sy-tap); padding: 0 var(--sy-space-5); border: var(--sy-border) solid #fff; font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-button); color: #fff; cursor: pointer; transition: background-color var(--sy-dur-fast) var(--sy-ease), color var(--sy-dur-fast); width: max-content; }
+  .k-chip:hover, .k-chip.is-h { background: var(--sy-hover-wash); }
+  .k-chip.is-f, .k-chip:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .k-chip[aria-pressed='true'] { background: #fff; color: #000; }
+  /* proposed: tags */
+  .k-tag { display: flex; align-items: center; padding: var(--sy-space-2) var(--sy-space-4); border: var(--sy-border) solid var(--sy-line-grey); color: #fff; text-decoration: none; font-size: var(--sy-fs-body); transition: background-color var(--sy-dur-fast), color var(--sy-dur-fast), border-color var(--sy-dur-fast); }
+  a.k-tag:hover, .k-tag.is-h { background: #fff; color: #000; border-color: #fff; }
+  .k-tag.is-sm { font-size: var(--sy-fs-micro); padding: var(--sy-space-1) var(--sy-space-2); letter-spacing: var(--sy-track-button); }
+  /* proposed: text link */
+  .k-link { color: #fff; text-decoration: none; font-size: var(--sy-fs-body); background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; padding-bottom: 2px; transition: background-size var(--sy-dur-base) var(--sy-ease); }
+  .k-link:hover, .k-link.is-h { background-size: 100% 1px; }
+  .k-link.is-f, .k-link:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  @media (max-width: 767px) {
+    .labK-cmp { grid-template-columns: 1fr; gap: var(--sy-space-6); }
+    .labK-row { grid-template-columns: 5.5rem 1fr; }
+    .labK-mo { grid-template-columns: 1fr; gap: var(--sy-space-2); }
+    .labK-space > div { grid-template-columns: 8.5rem 1fr; } .labK-space .dim { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .labK-mo .dot, .k-link, .k-chip, .k-sy, .k-tag { transition: none; } }
   .lab { padding-top: 6rem; }
   .lab-tag { font-family: mundial, sans-serif; font-size: .7rem; letter-spacing: .12em; opacity: .55; border-top: 1px solid #fff3; padding-top: 1rem; margin: 4rem 0 3rem; }
   .labA-hero { max-width: 1100px; }
