@@ -21,6 +21,8 @@ interface Props {
   noindex?: boolean;
   bodyClass?: string;
   breadcrumbs?: { name: string; path: string }[];
+  /** false: page draws its own header/footer (lab prototypes) */
+  chrome?: boolean;
 }
 const {
   title,
@@ -32,6 +34,7 @@ const {
   noindex = false,
   bodyClass = '',
   breadcrumbs = [],
+  chrome = true,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), SITE.url).href;
@@ -115,12 +118,9 @@ const graph = [org, website, ...crumbs, ...jsonLd];
   </head>
   <body class={bodyClass}>
     <a class="sr-only sy-skip" href="#main">Skip to content</a>
-    <Nav />
+    {chrome && <Nav />}
     <slot name="hero" />
-    <div class="main-wrapper">
-      <slot />
-      <Footer />
-    </div>
+    {chrome ? <div class="main-wrapper"><slot /><Footer /></div> : <slot />}
     <VideoModal />
     <script>
       import '../scripts/site.ts';
