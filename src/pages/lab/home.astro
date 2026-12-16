@@ -17,10 +17,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / ');
 ---
 <Base title="Home prototype" noindex chrome={false} bodyClass="h-body">
+  <Fragment slot="head"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap" /></Fragment>
   <!-- 1. Entry animation: dots gather into the SY mark, coordinates count in, frame opens -->
   <div class="h-loader" aria-hidden="true">
     <canvas class="h-loader__dots"></canvas>
     
+    <div class="h-type" data-t="1"><span class="h-type__txt"></span><span class="h-type__cur"></span></div>
     <div class="h-loader__meta"><span>BOZEMAN, MT <i class="h-loader__v"></i></span><span class="h-loader__count">000</span><span>45.6770° N  111.0429° W</span></div>
     <span class="hb tl"></span><span class="hb tr"></span><span class="hb bl"></span><span class="hb br"></span>
   </div>
@@ -298,6 +300,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
         const spanOf = (i: number) => (i === steps.length - 1 ? 300 : V.max) + V.dur;
         const total = steps.reduce((n, s, i) => n + spanOf(i) + s[2], 0);
         const t0 = performance.now();
+        typeIntro(spanOf(0) * .4, spanOf(0) + steps[0][2] + 150, Math.max(A.h, B.h));
         const frame = (now: number) => {
           let t = now - t0, si = 0;
           while (si < steps.length - 1 && t > spanOf(si) + steps[si][2]) { t -= spanOf(si) + steps[si][2]; si++; }
@@ -332,6 +335,46 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
         requestAnimationFrame(frame);
       }).catch(() => finish());
       let done = false;
+      // ---- typewriter: "Welcome to the" under SY, then "Stockyard" as the wordmark lands ----
+      // &type=1 Mundial caps steady · 2 Mundial bold in bursts · 3 mono terminal · 4 Mundial light, word by word
+      function typeIntro(at1: number, at2: number, logoH: number) {
+        const tv = Number((location.search.match(/type=(\d)/) || [])[1] || 1);
+        const box = loader.querySelector<HTMLElement>('.h-type')!;
+        const txt = box.querySelector<HTMLElement>('.h-type__txt')!;
+        const cur = box.querySelector<HTMLElement>('.h-type__cur')!;
+        box.dataset.t = String(tv);
+        box.style.top = `${LH / 2 - 16 + logoH / 2 + 44}px`;
+        if (vTag) vTag.textContent = `VARIATION ${v} · TYPE ${tv}`;
+        const parts = tv === 4 ? ['Welcome to the', ' Stockyard'] : ['WELCOME TO THE', ' STOCKYARD'];
+        // anchor the line so the full sentence ends up centred and the block travels left to right
+        const probe = document.createElement('span'); probe.textContent = parts.join(''); probe.style.cssText = 'visibility:hidden;position:absolute;white-space:pre';
+        box.appendChild(probe); box.style.paddingLeft = `${Math.max(0, (LW - probe.offsetWidth) / 2)}px`; probe.remove();
+        box.style.justifyContent = 'flex-start';
+        const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+        const typePart = async (str: string) => {
+          box.classList.add('is-typing');
+          if (tv === 4) {
+            // the block stretches over each word, then the word lands and the block jumps on
+            for (const w of str.split(/(?=\s)/)) {
+              const m = document.createElement('span'); m.textContent = w.trim(); m.style.visibility = 'hidden'; m.style.position = 'absolute'; box.appendChild(m);
+              cur.style.width = `${m.offsetWidth}px`; m.remove();
+              await wait(110);
+              txt.textContent += w; cur.style.width = '';
+              await wait(170);
+            }
+          } else {
+            let i = 0;
+            while (i < str.length) {
+              const n = tv === 2 ? 1 + Math.floor(Math.random() * 3) : 1;
+              txt.textContent += str.slice(i, i + n); i += n;
+              await wait(tv === 2 ? 40 + Math.random() * 110 : tv === 3 ? 75 : 55);
+            }
+          }
+          box.classList.remove('is-typing');
+        };
+        setTimeout(() => typePart(parts[0]), at1);
+        setTimeout(() => typePart(parts[1]), at2);
+      }
       function finish() {
         if (done) return; done = true;
         loader.classList.add('is-out'); body.classList.remove('is-loading'); body.classList.add('is-in');
@@ -359,6 +402,16 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   .h-loader { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,var(--bg, 1)); display: grid; place-items: center; cursor: pointer; clip-path: inset(0); transition: clip-path 1s var(--sy-ease-io), opacity .6s 0.5s; }
   .h-loader canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .h-loader__line { position: absolute; left: 50%; top: calc(50% + min(12vw, 120px)); translate: -50% 0; font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); white-space: nowrap; }
+  /* typewriter */
+  .h-type { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: center; white-space: pre; pointer-events: none; color: #fff; }
+  .h-type__cur { display: inline-block; width: .62em; height: 1.05em; background: #fff; margin-left: .08em; animation: h-blink 1.06s steps(1) infinite; }
+  .h-type.is-typing .h-type__cur { animation: none; }
+  .h-type[data-t='1'] { font: 400 13px/1 var(--sy-font); letter-spacing: .22em; }
+  .h-type[data-t='2'] { font: 700 clamp(20px, 2.2vw, 30px)/1 var(--sy-font); letter-spacing: .02em; }
+  .h-type[data-t='3'] { font: 500 15px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .04em; }
+  .h-type[data-t='3'] .h-type__cur { width: 1ch; height: 1.2em; margin-left: 0; }
+  .h-type[data-t='4'] { font: 300 clamp(28px, 3.2vw, 44px)/1 var(--sy-font); letter-spacing: -.01em; }
+  .h-type[data-t='4'] .h-type__cur { width: .45em; height: .95em; transition: none; }
   .h-loader__v { font-style: normal; margin-left: 1.5em; color: #fff; }
   .h-loader__meta { position: absolute; left: var(--sy-gutter); right: var(--sy-gutter); bottom: var(--sy-space-7); display: flex; justify-content: space-between; font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); color: var(--sy-text-dim); }
   .h-loader .hb { width: 28px; height: 28px; }
