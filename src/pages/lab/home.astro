@@ -286,15 +286,15 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
         4: { masked: true, at: (d: typeof dots[0], m: Dims) => sweepIn(d, m) * 600 + d.j * 60, dur: 420, max: 660, ease: outBack, pop: 0 },
         5: { masked: true, at: (d: typeof dots[0], m: Dims) => sweepIn(d, m) * 600 + d.j * 60, dur: 520, max: 660, ease: overgrow(.6), pop: 0 },
         6: { masked: true, at: (d: typeof dots[0], m: Dims) => centreOut(d, m) * 560 + d.j * 50, dur: 520, max: 610, ease: overgrow(.75), pop: 0 },
-        7: { masked: true, at: (d: typeof dots[0], m: Dims) => centreOut(d, m) * 560 + d.j * 50, dur: 700, max: 610, ease: spring, pop: 0 },
-      }[v as 1 | 2 | 3 | 4 | 5 | 6 | 7] as { masked?: boolean; at?: (d: typeof dots[0], m: Dims) => number; delay?: (d: typeof dots[0]) => number; dur: number; max: number; ease: (t: number) => number; pop: number } | undefined ?? null;
+        7: { masked: true, at: (d: typeof dots[0], m: Dims) => centreOut(d, m) * 560 + d.j * 50, dur: 700, max: 610, ease: spring, pop: 0, breathe: .11 },
+      }[v as 1 | 2 | 3 | 4 | 5 | 6 | 7] as { masked?: boolean; at?: (d: typeof dots[0], m: Dims) => number; delay?: (d: typeof dots[0]) => number; dur: number; max: number; ease: (t: number) => number; pop: number; breathe?: number } | undefined ?? null;
       const BASE = .1; // faint resting grid, same texture as the page backdrop
       Promise.all(['sy-mark-letter', 'sy-mark-primary'].map(load)).then(([letter, primary]) => {
         if (!V) return finish();
         const none = new Float32Array(dots.length);
         const A = cover(letter, Math.min(LW * .62, 520), LH * .4);
         const B = cover(primary, Math.min(LW * .86, 860), LH * .3);
-        const steps: [Float32Array, Float32Array, number, Dims][] = [[none, A, 320, A], [A, B, 420, B], [B, none, 0, B]];
+        const steps: [Float32Array, Float32Array, number, Dims][] = [[none, A, V.breathe ? 1100 : 320, A], [A, B, V.breathe ? 1000 : 420, B], [B, none, 0, B]];
         const spanOf = (i: number) => (i === steps.length - 1 ? 300 : V.max) + V.dur;
         const total = steps.reduce((n, s, i) => n + spanOf(i) + s[2], 0);
         const t0 = performance.now();
@@ -316,7 +316,12 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
             const k = exit ? outCubic(u) : V.ease(u);
             const bump = Math.sin(Math.PI * u) * V.pop * (exit ? .4 : 1);
             const val = Math.max(0, from[i] + (to[i] - from[i]) * k);
-            const size = Math.max(BASE * (exit ? 1 - u : 1), val) + bump * (1 - val) * .7;
+            let size = Math.max(BASE * (exit ? 1 - u : 1), val) + bump * (1 - val) * .7;
+            if (V.breathe && !exit) {
+              // slow breath once a dot has settled: a gentle swell that ripples out from the logo's centre
+              const settled = clamp((u - .8) / .2);
+              size *= 1 + V.breathe * settled * Math.sin(((now - t0) / 2600) * 6.283 - centreOut(d, dims) * 2.4 + d.j * .5);
+            }
             if (size < .04) continue;
             lx.globalAlpha = Math.min(1, .18 + size * 1.1) * (exit ? 1 - u * .6 : 1);
             lx.beginPath(); lx.arc(d.x, d.y, RMAX * Math.min(size, V.masked ? 1.9 : 1.25), 0, 6.283); lx.fill();
