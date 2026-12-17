@@ -245,6 +245,8 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
       const v = Number((location.search.match(/intro=(\d)/) || [])[1] || 1);
       const vTag = loader.querySelector('.h-loader__v'); if (vTag) vTag.textContent = `VARIATION ${v}`;
       // every intro dot shrinks by the same percentage of the original size; &shrink=10|15|20|25 (default 20)
+      // &exit=zoom: the wordmark flies toward the camera and its dots become windows into the site
+      const zoomExit = /exit=zoom/.test(location.search);
       const alive = Number((location.search.match(/alive=(\d)/) || [])[1] ?? 1);
       const DOT_SCALE = 1 - Number((location.search.match(/shrink=(\d+)/) || [])[1] ?? 15) / 100;
       const LG = LW < 768 ? 7 : 9, LROW = LG * .866, RMAX = LG * .46 * DOT_SCALE;
@@ -300,7 +302,12 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
         const A = cover(letter, Math.min(LW * .62, 520), LH * .4);
         const B = cover(primary, Math.min(LW * .86, 860), LH * .3);
         const steps: [Float32Array, Float32Array, number, Dims][] = [[none, A, V.breathe ? 1100 : 320, A], [A, B, V.breathe ? 1000 : 420, B], [B, none, 0, B]];
-        const spanOf = (i: number) => (i === steps.length - 1 ? 480 : V.max) + V.dur;
+        const ZOOM_MS = 1100;
+        const spanOf = (i: number) => (i === steps.length - 1 ? (zoomExit ? ZOOM_MS - V.dur : 480) : V.max) + V.dur;
+        // focal point: the solid logo dot nearest the wordmark's centre
+        let focal = { x: LW / 2, y: LH / 2 - 16 }, best = 1e9;
+        if (zoomExit) dots.forEach((d, i) => { if (B[i] > .95) { const q = Math.hypot(d.x - LW / 2, d.y - (LH / 2 - 16)); if (q < best) { best = q; focal = d; } } });
+        let zoomStarted = false;
         const total = steps.reduce((n, s, i) => n + spanOf(i) + s[2], 0);
         const t0 = performance.now();
         typeIntro(spanOf(0) * .4, spanOf(0) + steps[0][2] + 150, Math.max(A.h, B.h));
@@ -310,6 +317,47 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
           const [from, to, , dims] = steps[si];
           const exit = si === steps.length - 1;
           if (exit) loader.querySelector('.h-type')?.classList.add('is-gone');
+          if (exit && zoomExit) {
+            if (!zoomStarted) {
+              zoomStarted = true;
+              // reveal the page underneath; the canvas now paints black with the dots cut out as holes
+              body.classList.add('is-in', 'is-zooming'); body.classList.remove('is-loading');
+              loader.style.setProperty('--bg', '0'); loader.querySelector('.h-loader__meta')?.classList.add('is-gone');
+              loader.querySelectorAll('.hb').forEach((b) => b.classList.add('is-gone'));
+            }
+            const p = clamp(t / ZOOM_MS);
+            const e = p * p * p;                          // ease-in: slow start, then rush past the camera
+            const sc = Math.exp(e * Math.log(70));        // camera push
+            const grow = 1 + 9 * e;                       // dots swell faster than the push so they merge
+            lx.globalCompositeOperation = 'source-over'; lx.globalAlpha = 1;
+            lx.clearRect(0, 0, LW, LH); lx.fillStyle = '#000'; lx.fillRect(0, 0, LW, LH);
+            lx.globalCompositeOperation = 'destination-out';
+            for (let i = 0; i < dots.length; i++) {
+              if (B[i] < .02) continue;
+              const d = dots[i];
+              const x = focal.x + (d.x - focal.x) * sc, y = focal.y + (d.y - focal.y) * sc;
+              const r = RMAX * Math.min(B[i], 1) * sc * grow;
+              if (x + r < 0 || y + r < 0 || x - r > LW || y - r > LH) continue;
+              lx.beginPath(); lx.arc(x, y, r, 0, 6.283); lx.fill();
+            }
+            lx.globalCompositeOperation = 'source-over';
+            // the white dots fade into windows over the first part of the push, so there's no pop
+            const wa = 1 - clamp(p / .35);
+            if (wa > 0) {
+              lx.globalAlpha = wa; lx.fillStyle = '#fff';
+              for (let i = 0; i < dots.length; i++) {
+                if (B[i] < .02) continue;
+                const d = dots[i];
+                const x = focal.x + (d.x - focal.x) * sc, y = focal.y + (d.y - focal.y) * sc, r = RMAX * Math.min(B[i], 1) * sc * grow;
+                if (x + r < 0 || y + r < 0 || x - r > LW || y - r > LH) continue;
+                lx.beginPath(); lx.arc(x, y, r, 0, 6.283); lx.fill();
+              }
+              lx.globalAlpha = 1;
+            }
+            countEl.textContent = '100';
+            if (p < 1) requestAnimationFrame(frame); else finish();
+            return;
+          }
           lx.clearRect(0, 0, LW, LH); lx.fillStyle = '#fff';
           for (let i = 0; i < dots.length; i++) {
             const d = dots[i];
@@ -417,6 +465,8 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   .h-type__cur { display: inline-block; width: .62em; height: 1.05em; background: #fff; margin-left: .08em; animation: h-blink 1.06s steps(1) infinite; }
   .h-type.is-typing .h-type__cur { animation: none; }
   .h-type { transition: opacity .5s ease-out .15s; } .h-type.is-gone { opacity: 0; }
+  .h-loader__meta, .h-loader .hb { transition: opacity .3s; } .h-loader__meta.is-gone, .h-loader .hb.is-gone { opacity: 0; }
+  .h-body.is-zooming .h-nav, .h-body.is-zooming .h-feature { animation: none; opacity: 1; }
   .h-type[data-t='1'] { font: 400 13px/1 var(--sy-font); letter-spacing: .22em; }
   .h-type[data-t='2'] { font: 700 clamp(20px, 2.2vw, 30px)/1 var(--sy-font); letter-spacing: .02em; }
   .h-type[data-t='3'] { font: 500 15px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .04em; }
