@@ -241,7 +241,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
       const countEl = loader.querySelector('.h-loader__count')!;
       // Fixed hex dot grid. Dots never move: they grow, pop and settle as a wave passes from the outside in.
       // ?intro (=1) edge wave with pop · ?intro=2 damped ripple · ?intro=3 soft diagonal sweep
-      const v = Number((location.search.match(/intro=(\d)/) || [])[1] || 1);
+      const v = Number((location.search.match(/intro=(\d)/) || [])[1] || 7); // locked: variation 7 (2026-12-17)
       const vTag = loader.querySelector('.h-loader__v'); if (vTag) vTag.textContent = `VARIATION ${v}`;
       // every intro dot shrinks by the same percentage of the original size; &shrink=10|15|20|25 (default 20)
       const alive = Number((location.search.match(/alive=(\d)/) || [])[1] ?? 1);
