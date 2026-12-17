@@ -408,7 +408,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
 
 
       /* ---------- services carousel variations ---------- */
-      const svq = (location.search.match(/svc=(\d)/) || [])[1] || '7';
+      const svq = (location.search.match(/svc=(\d)/) || [])[1] || '5';
       const SV = (window as any).__SV_DATA as { t: string; d: string }[];
       document.querySelectorAll<HTMLElement>('.sv').forEach((el) => el.classList.toggle('is-active', el.dataset.sv === svq));
       const sv2 = document.querySelector<HTMLElement>('[data-ticker].is-active');
