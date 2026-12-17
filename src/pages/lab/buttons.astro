@@ -1,0 +1,244 @@
+---
+// Button variations for sign-off (noindex, not linked). Starting design = the current site buttons:
+// the full-width white CTA with triple-chevron arrows and the outlined showreel button.
+import Base from '../../layouts/Base.astro';
+import Arrows from '../../components/Arrows.astro';
+const V = [
+  ['01', 'Bracket bar', 'White bar from the current CTA. Chevrons replaced by brackets; black fills in from the left in four steps on hover.'],
+  ['02', 'Outline terminal', 'Thin white outline, transparent body, chevrons kept. White fills in steps on hover and the text flips to black.'],
+  ['03', 'Cell bar', 'Split into cells like the header: index number, label, arrows. Cells fill one after another on hover.'],
+  ['04', 'Rule + decode', 'Text only on a full-width hairline. On hover the line draws in, the label decodes, and a faint fill appears (the footer hover).'],
+  ['05', 'Cursor', 'Outlined. On hover the chevrons slide toward the label and a blinking block cursor appears after it.'],
+  ['06', 'Corner ticks', 'No border, just four corner ticks. On hover the ticks push outward and a faint fill comes in.'],
+  ['07', 'Dot field', 'Outlined. On hover a fine dot grid (the intro backdrop) spreads from the centre behind the label.'],
+  ['08', 'Ink step', 'The current white CTA. Black ink wipes in from the left in steps instead of the smooth rise; letter spacing still opens.'],
+  ['09', 'Arrow track', 'White bar. On hover a line of chevrons runs through the bar behind the label.'],
+  ['10', 'Index tag', 'Small numbered tag with an arrow, like the footer rows. Faint fill and underline on hover.'],
+  ['11', 'Double rule', 'Top and bottom lines only. On hover the lines draw out from the centre and the letter spacing opens.'],
+  ['12', 'Offset block', 'Outlined with a hard white block offset behind it. On hover the button slides onto the block and goes solid; pressing sinks it.'],
+];
+---
+<Base title="Buttons (lab)" noindex bodyClass="bx-body">
+  <main class="bx">
+    <header class="bx-head">
+      <p class="bx-k">LAB / BUTTONS</p>
+      <h1 class="bx-h">12 button variations</h1>
+      <p class="bx-sub">Each one is shown full width (project and section CTAs) and compact (showreel, contact). Hover, press and tab to them for each state.</p>
+    </header>
+
+    <section class="bx-card bx-current">
+      <p class="bx-n">00 / CURRENT SITE</p>
+      <div class="bx-demo">
+        <a href="#" class="link_no_styling w-inline-block bx-full"><span class="button_full_page sy-cta"><Arrows class="is_90" /><span class="button_full_page_text">SEE FULL PROJECT PAGE</span><Arrows class="is_90" /></span></a>
+        <div class="bx-row"><span class="showreel_div_reference is_first"><button type="button" class="button_sy"><span class="button_text_sk">2026 SHOWREEL</span></button></span></div>
+      </div>
+    </section>
+
+    <div class="bx-grid">
+      {V.map(([n, name, desc]) => (
+        <section class="bx-card" id={`b${n}`}>
+          <p class="bx-n">{n} / {name.toUpperCase()}</p>
+          <p class="bx-d">{desc}</p>
+          <div class="bx-demo">
+            {n === '01' && <><a href="#" class="bt bt1 bx-full"><span class="bt1-b">[</span><span class="bt-l">SEE FULL PROJECT PAGE</span><span class="bt1-b">]</span></a>
+              <div class="bx-row"><a href="#" class="bt bt1"><span class="bt1-b">[</span><span class="bt-l">2026 SHOWREEL</span><span class="bt1-b">]</span></a></div></>}
+            {n === '02' && <><a href="#" class="bt bt2 bx-full"><Arrows class="is_90" /><span class="bt-l">SEE FULL PROJECT PAGE</span><Arrows class="is_90" /></a>
+              <div class="bx-row"><a href="#" class="bt bt2"><Arrows class="is_90" /><span class="bt-l">2026 SHOWREEL</span></a></div></>}
+            {n === '03' && <><a href="#" class="bt bt3 bx-full"><span class="bt3-c">01</span><span class="bt3-c bt3-m"><span class="bt-l">SEE FULL PROJECT PAGE</span></span><span class="bt3-c"><Arrows class="is_90" /></span></a>
+              <div class="bx-row"><a href="#" class="bt bt3"><span class="bt3-c">▶</span><span class="bt3-c bt3-m"><span class="bt-l">2026 SHOWREEL</span></span></a></div></>}
+            {n === '04' && <><a href="#" class="bt bt4 bx-full" data-dec><span class="bt-l">SEE FULL PROJECT PAGE</span><span class="bt4-a">→</span></a>
+              <div class="bx-row"><a href="#" class="bt bt4" data-dec><span class="bt-l">2026 SHOWREEL</span><span class="bt4-a">→</span></a></div></>}
+            {n === '05' && <><a href="#" class="bt bt5 bx-full"><Arrows class="is_90" /><span class="bt-l">SEE FULL PROJECT PAGE</span><Arrows class="is_90" /></a>
+              <div class="bx-row"><a href="#" class="bt bt5"><span class="bt-l">2026 SHOWREEL</span></a></div></>}
+            {n === '06' && <><a href="#" class="bt bt6 bx-full"><i></i><b></b><span class="bt-l">SEE FULL PROJECT PAGE</span></a>
+              <div class="bx-row"><a href="#" class="bt bt6"><i></i><b></b><span class="bt-l">2026 SHOWREEL</span></a></div></>}
+            {n === '07' && <><a href="#" class="bt bt7 bx-full"><span class="bt-l">SEE FULL PROJECT PAGE</span></a>
+              <div class="bx-row"><a href="#" class="bt bt7"><span class="bt-l">2026 SHOWREEL</span></a></div></>}
+            {n === '08' && <><a href="#" class="bt bt8 bx-full"><Arrows class="is_90" /><span class="bt-l">SEE FULL PROJECT PAGE</span><Arrows class="is_90" /></a>
+              <div class="bx-row"><a href="#" class="bt bt8"><span class="bt-l">2026 SHOWREEL</span></a></div></>}
+            {n === '09' && <><a href="#" class="bt bt9 bx-full"><span class="bt-l">SEE FULL PROJECT PAGE</span></a>
+              <div class="bx-row"><a href="#" class="bt bt9"><span class="bt-l">2026 SHOWREEL</span></a></div></>}
+            {n === '10' && <><a href="#" class="bt bt10 bx-full"><span class="bt10-n">[01]</span><span class="bt-l">SEE FULL PROJECT PAGE</span><span class="bt10-a">↗</span></a>
+              <div class="bx-row"><a href="#" class="bt bt10"><span class="bt10-n">[02]</span><span class="bt-l">2026 SHOWREEL</span><span class="bt10-a">↗</span></a></div></>}
+            {n === '11' && <><a href="#" class="bt bt11 bx-full"><span class="bt-l">SEE FULL PROJECT PAGE</span></a>
+              <div class="bx-row"><a href="#" class="bt bt11"><span class="bt-l">2026 SHOWREEL</span></a></div></>}
+            {n === '12' && <><a href="#" class="bt bt12 bx-full"><span class="bt12-f"><span class="bt-l">SEE FULL PROJECT PAGE</span><Arrows class="is_90" /></span></a>
+              <div class="bx-row"><a href="#" class="bt bt12"><span class="bt12-f"><span class="bt-l">2026 SHOWREEL</span></span></a></div></>}
+          </div>
+        </section>
+      ))}
+    </div>
+  </main>
+
+  <script>
+    const run = () => {
+      document.querySelectorAll('.bx a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const G = '·:-_/\\|=+<>~^*';
+      document.querySelectorAll<HTMLElement>('[data-dec]').forEach((a) => {
+        if (a.dataset.ready) return; a.dataset.ready = '1';
+        const l = a.querySelector<HTMLElement>('.bt-l')!; const txt = l.textContent!;
+        l.setAttribute('aria-label', txt); l.textContent = '';
+        const cs = [...txt].map((c) => { const s = document.createElement('span'); s.className = 'bt-ch'; s.textContent = c; s.setAttribute('aria-hidden', 'true'); l.appendChild(s); return s; });
+        requestAnimationFrame(() => cs.forEach((s) => (s.style.width = `${s.getBoundingClientRect().width}px`)));
+        let raf = 0, last = 0;
+        const go = () => {
+          cancelAnimationFrame(raf); const t0 = performance.now(); last = 0;
+          cs.forEach((s, i) => { if (txt[i] !== ' ') { s.textContent = G[Math.floor(Math.random() * G.length)]; s.style.opacity = '.4'; } });
+          const tick = (now: number) => {
+            const T = now - t0, swap = T - last > 55; if (swap) last = T; let done = true;
+            cs.forEach((s, i) => { const c = txt[i]; if (c === ' ') return; if (T < 90 + i * 22) { done = false; if (swap) s.textContent = G[Math.floor(Math.random() * G.length)]; } else if (s.textContent !== c) { s.textContent = c; s.style.opacity = '1'; } });
+            if (!done) raf = requestAnimationFrame(tick);
+          };
+          raf = requestAnimationFrame(tick);
+        };
+        a.addEventListener('mouseenter', go); a.addEventListener('focus', go);
+      });
+    };
+    document.addEventListener('astro:page-load', run); run();
+  </script>
+</Base>
+
+<style is:global>
+  .bx { padding: var(--sy-gutter) 0 var(--sy-section); overflow-x: clip; color: #fff; font-family: var(--sy-font); }
+  .bx-head { max-width: 46rem; margin-bottom: var(--sy-space-8); }
+  .bx-k, .bx-n { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); color: var(--sy-text-dim); margin: 0 0 var(--sy-space-3); }
+  .bx-n { color: #fff; }
+  .bx-h { font-size: var(--sy-fs-h2); line-height: var(--sy-lh-heading); font-weight: 400; margin: 0 0 var(--sy-space-3); }
+  .bx-sub, .bx-d { font-size: var(--sy-fs-small); line-height: 1.5; color: var(--sy-text-dim); margin: 0; }
+  .bx-d { min-height: 3em; margin-bottom: var(--sy-space-5); max-width: 34rem; }
+  .bx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sy-space-7) var(--sy-space-7); }
+  .bx-card { border-top: 1px solid var(--sy-line-soft); padding-top: var(--sy-space-4); }
+  .bx-current { margin-bottom: var(--sy-space-8); }
+  .bx-current .bx-demo { max-width: calc(50% - var(--sy-space-7) / 2); }
+  .bx-demo { display: grid; gap: var(--sy-space-5); }
+  .bx-row { display: flex; gap: var(--sy-space-4); flex-wrap: wrap; align-items: center; }
+  .bx-row .button_sy { position: static; transform: none; }
+  @media (max-width: 900px) { .bx-grid { grid-template-columns: 1fr; } .bx-current .bx-demo { max-width: none; } }
+
+  /* shared base: Mundial, button tracking, 48px CTA height, visible focus, press sink */
+  .bt { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: var(--sy-space-4); min-height: var(--sy-button-h); padding: 0 var(--sy-space-5); font-family: var(--sy-font); font-size: var(--sy-fs-small); letter-spacing: var(--sy-track-label); color: #fff; text-decoration: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; transition: color .15s ease-out, transform .08s ease-out; }
+  .bt.bx-full { display: flex; width: 100%; }
+  .bt:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
+  .bt:active { transform: translateY(1px); }
+  .bt .sy-arrows { width: 1.5rem; }
+  .bt-l { white-space: nowrap; position: relative; }
+  .bt-ch { display: inline-block; white-space: pre; text-align: center; transition: opacity .16s ease-out; }
+  .bt::before, .bt::after { pointer-events: none; }
+  @keyframes h-blink { 50% { opacity: 0; } }
+
+  /* 01 bracket bar */
+  .bt1 { background: #fff; color: #000; }
+  .bt1-b { transition: transform .2s var(--sy-ease); }
+  .bt1::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #000; clip-path: inset(0 100% 0 0); transition: clip-path .24s steps(4); }
+  .bt1:is(:hover, :focus-visible) { color: #fff; transition: color 0s .08s; box-shadow: inset 0 0 0 1px #fff; }
+  .bt1:is(:hover, :focus-visible)::before { clip-path: inset(0); }
+  .bt1:is(:hover, :focus-visible) .bt1-b:first-child { transform: translateX(-.4em); }
+  .bt1:is(:hover, :focus-visible) .bt1-b:last-child { transform: translateX(.4em); }
+  .bt1:active::before { background: #222; }
+
+  /* 02 outline terminal */
+  .bt2 { box-shadow: inset 0 0 0 1px #fff; }
+  .bt2::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #fff; clip-path: inset(0 100% 0 0); transition: clip-path .18s steps(3); }
+  .bt2:is(:hover, :focus-visible) { color: #000; transition: color 0s .06s; }
+  .bt2:is(:hover, :focus-visible)::before { clip-path: inset(0); }
+  .bt2:active::before { background: rgba(255,255,255,.8); }
+
+  /* 03 cell bar */
+  .bt3 { padding: 0; gap: 0; box-shadow: inset 0 0 0 1px var(--sy-line-soft); justify-content: stretch; }
+  .bt3-c { position: relative; z-index: 0; display: flex; align-items: center; justify-content: center; align-self: stretch; padding: 0 var(--sy-space-4); min-width: var(--sy-button-h); border-right: 1px solid var(--sy-line-soft); color: var(--sy-text-dim); transition: color 0s; }
+  .bt3-c:last-child { border-right: 0; }
+  .bt3-m { flex: 1; color: #fff; justify-content: flex-start; }
+  .bt3-c::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform .1s steps(2); }
+  .bt3:is(:hover, :focus-visible) .bt3-c { color: #000; }
+  .bt3:is(:hover, :focus-visible) .bt3-c::before { transform: scaleX(1); }
+  .bt3:is(:hover, :focus-visible) .bt3-c:nth-child(1) { transition-delay: .03s; } .bt3:is(:hover, :focus-visible) .bt3-c:nth-child(1)::before { transition-delay: 0s; }
+  .bt3:is(:hover, :focus-visible) .bt3-c:nth-child(2) { transition-delay: .1s; } .bt3:is(:hover, :focus-visible) .bt3-c:nth-child(2)::before { transition-delay: .07s; }
+  .bt3:is(:hover, :focus-visible) .bt3-c:nth-child(3) { transition-delay: .17s; } .bt3:is(:hover, :focus-visible) .bt3-c:nth-child(3)::before { transition-delay: .14s; }
+  .bt3:active .bt3-c::before { background: rgba(255,255,255,.8); }
+
+  /* 04 rule + decode (footer hover) */
+  .bt4 { justify-content: space-between; padding: 0 var(--sy-space-2); box-shadow: inset 0 -1px 0 var(--sy-line-soft); color: rgba(255,255,255,.75); }
+  .bt4::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform .3s steps(6); }
+  .bt4:is(:hover, :focus-visible) { color: #fff; background: rgba(255,255,255,.09); }
+  .bt4:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+  .bt4-a { transition: transform .2s var(--sy-ease); }
+  .bt4:is(:hover, :focus-visible) .bt4-a { transform: translateX(.3em); }
+  .bt4:active { background: rgba(255,255,255,.16); }
+  .bx-row .bt4 { gap: var(--sy-space-6); }
+
+  /* 05 cursor */
+  .bt5 { box-shadow: inset 0 0 0 1px #fff; }
+  .bt5 .sy-arrows { transition: translate .25s var(--sy-ease); }
+  .bt5:is(:hover, :focus-visible) .sy-arrows:first-child { translate: .6em 0; }
+  .bt5:is(:hover, :focus-visible) .sy-arrows:last-child { translate: -.6em 0; }
+  .bt5:is(:hover, :focus-visible) { background: rgba(255,255,255,.06); }
+  .bt5:is(:hover, :focus-visible) .bt-l::after { content: ''; position: absolute; left: 100%; top: 50%; width: .6em; height: 1.05em; margin: -.55em 0 0 .3em; background: #fff; animation: h-blink 1.06s steps(1) infinite; }
+  .bt5:active { background: rgba(255,255,255,.14); }
+
+  /* 06 corner ticks */
+  .bt6 i, .bt6 b, .bt6::before, .bt6::after { content: ''; position: absolute; width: 10px; height: 10px; border: 0 solid #fff; transition: transform .25s var(--sy-ease); }
+  .bt6::before { top: 0; left: 0; border-width: 1px 0 0 1px; }
+  .bt6::after { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+  .bt6 i { top: 0; right: 0; border-width: 1px 1px 0 0; }
+  .bt6 b { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+  .bt6 { transition: background-color .2s ease-out, transform .08s ease-out; }
+  .bt6:is(:hover, :focus-visible) { background: rgba(255,255,255,.09); }
+  .bt6:is(:hover, :focus-visible)::before { transform: translate(-4px, -4px); }
+  .bt6:is(:hover, :focus-visible)::after { transform: translate(4px, 4px); }
+  .bt6:is(:hover, :focus-visible) i { transform: translate(4px, -4px); }
+  .bt6:is(:hover, :focus-visible) b { transform: translate(-4px, 4px); }
+  .bt6:active { background: rgba(255,255,255,.16); }
+
+  /* 07 dot field */
+  .bt7 { box-shadow: inset 0 0 0 1px #fff; overflow: hidden; }
+  .bt7::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle, rgba(255,255,255,.55) .9px, transparent 1.3px) 0 0 / 6px 6px; clip-path: circle(0 at 50% 50%); transition: clip-path .5s var(--sy-ease); }
+  .bt7:is(:hover, :focus-visible)::before { clip-path: circle(75% at 50% 50%); }
+  .bt7 .bt-l { padding: 0 .4em; background: #000; }
+  .bt7:active::before { background-size: 4px 4px; }
+
+  /* 08 ink step (current CTA, stepped) */
+  .bt8 { background: #fff; color: #000; }
+  .bt8::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #000; clip-path: inset(0 100% 0 0); transition: clip-path .3s steps(5); }
+  .bt8:is(:hover, :focus-visible) { color: #fff; transition: color 0s .12s; box-shadow: inset 0 0 0 1px #fff; }
+  .bt8:is(:hover, :focus-visible)::before { clip-path: inset(0); }
+  .bt8 .bt-l { transition: letter-spacing .45s var(--sy-ease); }
+  .bt8:is(:hover, :focus-visible) .bt-l { letter-spacing: .2em; }
+
+  /* 09 arrow track */
+  .bt9 { background: #fff; color: #000; overflow: hidden; }
+  .bt9::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .2s ease-out;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='48'%3E%3Cpath d='M8 18l6 6-6 6' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E") 0 50% / 24px 48px repeat-x; }
+  .bt9 .bt-l { background: #fff; padding: 0 .8em; }
+  .bt9:is(:hover, :focus-visible)::before { opacity: 1; animation: bt9-run .6s linear infinite; }
+  @keyframes bt9-run { to { background-position: 24px 50%; } }
+  .bt9:active { background: #e6e6e6; } .bt9:active .bt-l { background: #e6e6e6; }
+
+  /* 10 index tag */
+  .bt10 { justify-content: flex-start; gap: var(--sy-space-4); padding: 0 var(--sy-space-3); box-shadow: inset 0 1px 0 var(--sy-line-soft), inset 0 -1px 0 var(--sy-line-soft); color: rgba(255,255,255,.75); }
+  .bt10-n { color: rgba(255,255,255,.4); }
+  .bt10-a { margin-left: auto; color: rgba(255,255,255,.4); transition: transform .2s var(--sy-ease); }
+  .bt10::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform .3s steps(6); }
+  .bt10:is(:hover, :focus-visible) { color: #fff; background: rgba(255,255,255,.09); }
+  .bt10:is(:hover, :focus-visible) :is(.bt10-n, .bt10-a) { color: #fff; }
+  .bt10:is(:hover, :focus-visible) .bt10-a { transform: translate(2px, -2px); }
+  .bt10:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+  .bt10:active { background: rgba(255,255,255,.16); }
+  .bx-row .bt10 { min-width: 16rem; }
+
+  /* 11 double rule */
+  .bt11::before, .bt11::after { content: ''; position: absolute; left: 0; right: 0; height: 1px; background: var(--sy-line-soft); }
+  .bt11::before { top: 0; } .bt11::after { bottom: 0; }
+  .bt11 { background: linear-gradient(#fff, #fff) 50% 0 / 0 1px no-repeat, linear-gradient(#fff, #fff) 50% 100% / 0 1px no-repeat; transition: background-size .4s var(--sy-ease), transform .08s ease-out; }
+  .bt11 .bt-l { transition: letter-spacing .45s var(--sy-ease); }
+  .bt11:is(:hover, :focus-visible) { background-size: 100% 1px, 100% 1px; }
+  .bt11:is(:hover, :focus-visible) .bt-l { letter-spacing: .22em; }
+  .bt11:active { background-color: rgba(255,255,255,.09); }
+
+  /* 12 offset block */
+  .bt12 { padding: 0; min-height: 0; }
+  .bt12::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #fff; transform: translate(5px, 5px); }
+  .bt12-f { display: flex; align-items: center; justify-content: center; gap: var(--sy-space-4); width: 100%; min-height: var(--sy-button-h); padding: 0 var(--sy-space-5); background: #000; box-shadow: inset 0 0 0 1px #fff; transition: transform .2s steps(3), background-color 0s .1s, color 0s .1s; }
+  .bt12:is(:hover, :focus-visible) .bt12-f { transform: translate(5px, 5px); background: #fff; color: #000; }
+  .bt12:active { transform: none; } .bt12:active .bt12-f { transform: translate(5px, 5px) scale(.985); }
+</style>

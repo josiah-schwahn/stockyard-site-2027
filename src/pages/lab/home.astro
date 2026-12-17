@@ -988,8 +988,8 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   /* hover 5 = 4 (underline + decode) + blinking block cursor; hover 6 = 4 + stepped white row fill */
   :is([data-fh="5"], [data-fh="6"]) .hf5-list a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform .3s steps(6); }
   :is([data-fh="5"], [data-fh="6"]) .hf5-list a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
-  [data-fh="5"] :is(.hf5-list a, .hf5-form button):is(:hover, :focus-visible) { color: #fff; background: rgba(255,255,255,.045); }
-  [data-fh="5"] .hf5-icons a:hover { background: rgba(255,255,255,.045); }
+  [data-fh="5"] :is(.hf5-list a, .hf5-form button):is(:hover, :focus-visible) { color: #fff; background: rgba(255,255,255,.09); }
+  [data-fh="5"] .hf5-icons a:hover { background: rgba(255,255,255,.09); }
   [data-fh="5"] .hf5-list a:is(:hover, :focus-visible) .hf5-n { color: #fff; }
   [data-fh="5"] :is(.hf5-list a, .hf5-form button):is(:hover, :focus-visible) .hf5-l::after { content: ''; display: inline-block; width: .6em; height: 1em; background: #fff; margin-left: .35em; vertical-align: -.15em; animation: h-blink 1.06s steps(1) infinite; }
   [data-fh="5"] .hf5-icons a:hover { color: #fff; }
