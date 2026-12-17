@@ -159,7 +159,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
             const wob = 0.6 + 0.4 * Math.sin(x * 0.021 + y * 0.013) * Math.cos(y * 0.017);
             const d = Math.hypot(x - mx, y - my);
             const near = d < 140 ? (1 - d / 140) : 0;
-            const sz = BASE + edge * edge * .55 * wob + near * .45;  // fraction of a full intro dot
+            const sz = BASE; void edge; void wob; void near;  // exactly the intro's faint resting grid (Josiah, 2026-12-17)
             ctx.globalAlpha = Math.min(.18 + sz * 1.1, .8);
             ctx.beginPath(); ctx.arc(x, y, RM * sz, 0, 6.283); ctx.fill();
           }
