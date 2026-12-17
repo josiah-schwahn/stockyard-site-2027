@@ -1,0 +1,96 @@
+---
+// Contact page rebuild (not linked, noindex). Big studio email, inquiry rows, managing partners,
+// studio location with live Bozeman time, socials. Same rows and hovers as the footer index.
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SyButton from '../../components/SyButton.astro';
+import LabFooter from '../../components/lab/LabFooter.astro';
+import DotGrid from '../../components/lab/DotGrid.astro';
+import { SITE } from '../../lib/site';
+import { TEAM } from '../../lib/team';
+import '../../styles/lab-pages.css';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const mail = (s: string) => `mailto:${SITE.email}?subject=${encodeURIComponent(s)}`;
+const inquiries = [
+  { l: 'General inquiries', h: mail('General inquiry') },
+  { l: 'Work / internships', h: mail('Work / Internships') },
+];
+const partners = TEAM.filter((m) => m.role === 'Managing Partner');
+---
+<Base title="Contact prototype" noindex chrome={false} bodyClass="lp-body">
+  <SiteHeader lab />
+  <DotGrid />
+  <main id="main" class="lp-main lc">
+    <header class="lp-head">
+      <div class="lp-rule"><i class="s"></i><span>[04] CONTACT</span><i class="g"></i><span>BZN&nbsp;<b data-lc-clock>--:--</b></span><i class="e"></i></div>
+      <h1 class="lp-title">Start a project<span class="lp-cur" aria-hidden="true"></span></h1>
+      <a class="lc-mail" href={mail('New project')}>{SITE.email}</a>
+    </header>
+
+    <section class="lp-sec lc-grid">
+      <div>
+        <div class="lp-rule"><i class="s"></i><span>INQUIRIES</span><i class="g"></i></div>
+        <ul class="lp-table lc-table">
+          {inquiries.map((x, i) => (
+            <li><a class="lp-tr lc-row" href={x.h} data-blockfx="sy"><span class="lp-n">[{pad(i + 1)}]</span><span class="lc-l">{x.l}</span><span class="lp-micro lc-r">{SITE.email}</span><span class="lp-arrow" aria-hidden="true">↗</span></a></li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <div class="lp-rule"><i class="s"></i><span>STUDIO</span><i class="g"></i></div>
+        <ul class="lp-table lc-table">
+          <li class="lp-tr lc-row"><span class="lp-n">[03]</span><span class="lc-l">Bozeman, Montana</span><span class="lp-micro lc-r">45.6770° N 111.0429° W</span><span></span></li>
+          <li><a class="lp-tr lc-row" href={SITE.socials.instagram} rel="me noopener" target="_blank" data-blockfx="sy"><span class="lp-n">[04]</span><span class="lc-l">Instagram</span><span class="lp-micro lc-r">@STOCKYARDVFX</span><span class="lp-arrow" aria-hidden="true">↗</span></a></li>
+          <li><a class="lp-tr lc-row" href={SITE.socials.linkedin} rel="me noopener" target="_blank" data-blockfx="sy"><span class="lp-n">[05]</span><span class="lc-l">LinkedIn</span><span class="lp-micro lc-r">STOCKYARD STUDIOS LLC</span><span class="lp-arrow" aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="lp-sec" aria-labelledby="lc-mp-h">
+      <div class="lp-rule"><i class="s"></i><span id="lc-mp-h">MANAGING PARTNERS</span><i class="g"></i><span>{pad(partners.length)}</span><i class="e"></i></div>
+      <ul class="lp-table">
+        {partners.map((m, i) => (
+          <li class="lp-tr lc-mp">
+            <span class="lp-n">{pad(i + 1)}</span>
+            <span class="lc-mp__name">{m.name}</span>
+            <a class="lc-link" href={`mailto:${m.email}?subject=Howdy!`}>{m.email}</a>
+            {m.phone ? <a class="lc-link" href={`tel:+1${m.phone.replace(/\D/g, '')}`}>{m.phone}</a> : <span></span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="lp-end"><SyButton label="See the work" num="02" href="/lab/work/" /></div>
+  </main>
+  <LabFooter lab />
+</Base>
+
+<script>
+  const init = () => {
+    const els = document.querySelectorAll('[data-lc-clock]'); if (!els.length) return;
+    const tick = () => { const t = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Denver' }).format(new Date()); els.forEach((c) => (c.textContent = t)); };
+    tick(); setInterval(tick, 30000);
+  };
+  document.addEventListener('astro:page-load', init); init();
+</script>
+
+<style is:global>
+  .lc-mail { display: block; width: fit-content; max-width: 100%; margin-top: var(--sy-space-6); font-size: min(var(--sy-fs-h1), 8vw); line-height: 1.1; letter-spacing: -.02em; color: #fff; text-decoration: none; overflow-wrap: anywhere; background: linear-gradient(#fff, #fff) 0 100% / 0 2px no-repeat; transition: background-size .5s steps(6); }
+  .lc-mail:is(:hover, :focus-visible) { background-size: 100% 2px; }
+  .lc-mail:focus-visible { outline: 1px solid #fff; outline-offset: 6px; }
+  .lc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sy-space-7); }
+  .lc-grid .lp-rule { margin-bottom: var(--sy-space-4); }
+  .lc-row { grid-template-columns: 3.4em minmax(0, 1fr) auto 1.25rem; min-height: 56px; }
+  .lc-l { font-size: var(--sy-fs-body); }
+  .lc-r { white-space: nowrap; }
+  .lc-mp { grid-template-columns: 3.4em minmax(0, 1fr) minmax(0, 1fr) 9rem; min-height: 56px; }
+  .lc-mp__name { font-size: var(--sy-fs-lead); }
+  .lc-link { color: rgba(255,255,255,.62); text-decoration: none; font-size: var(--sy-fs-small); width: fit-content; overflow-wrap: anywhere; background: linear-gradient(#fff, #fff) 0 100% / 0 1px no-repeat; transition: background-size .3s steps(6), color .15s; }
+  .lc-link:is(:hover, :focus-visible) { color: #fff; background-size: 100% 1px; }
+  @media (max-width: 991px) { .lc-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 767px) {
+    .lc-row { grid-template-columns: 2.6em minmax(0, 1fr) 1.25rem; } .lc-r { display: none; }
+    .lc-mp { grid-template-columns: 2.6em 1fr; row-gap: 4px; } .lc-mp > :nth-child(n+3) { grid-column: 2; }
+  }
+</style>

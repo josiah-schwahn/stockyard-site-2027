@@ -1,0 +1,126 @@
+---
+// Footer 5 with hover 5 (signed off on /lab/home 2026-12-17), pulled out so every page can use it.
+// Parker-style index table on the left, socials in the middle, Hitching Post newsletter on the right,
+// base row with SY + legal name, coordinates and IG / LinkedIn icons.
+// lab: links point at the /lab versions of each page.
+import { SITE } from '../../lib/site';
+import settings from '../../content/settings/site.json';
+const { lab = false } = Astro.props as { lab?: boolean };
+const kitAction = (settings as { newsletterAction?: string }).newsletterAction || '';
+const L = (h: string) => (lab ? `/lab${h}` : h);
+const idx = [
+  { n: '01', l: 'HOME', d: 'FEATURED WORK', h: lab ? '/lab/home/?skip' : '/' },
+  { n: '02', l: 'WORK', d: 'SELECTED PROJECTS', h: L('/work/') },
+  { n: '03', l: 'ABOUT', d: 'STUDIO + TEAM', h: L('/about/') },
+  { n: '04', l: 'CONTACT', d: 'START A PROJECT', h: L('/contact/') },
+];
+---
+<footer class="sf" data-sf>
+  <div class="sf-grid">
+    <nav class="sf-col" aria-label="Site index">
+      <p class="sf-k">INDEX</p>
+      <ul class="sf-list">
+        {idx.map((x) => <li><a href={x.h} data-scr><span class="sf-n">[{x.n}]</span><span class="sf-l">{x.l}</span><span class="sf-d">{x.d}</span></a></li>)}
+      </ul>
+    </nav>
+    <nav class="sf-col" aria-label="Social">
+      <p class="sf-k">SOCIAL</p>
+      <ul class="sf-list">
+        <li><a href={SITE.socials.instagram} rel="me noopener" target="_blank" data-scr><span class="sf-n">[05]</span><span class="sf-l">INSTAGRAM</span><span class="sf-d">↗</span></a></li>
+        <li><a href={SITE.socials.linkedin} rel="me noopener" target="_blank" data-scr><span class="sf-n">[06]</span><span class="sf-l">LINKEDIN</span><span class="sf-d">↗</span></a></li>
+      </ul>
+    </nav>
+    <section class="sf-col" aria-labelledby="sf-hp">
+      <p class="sf-k" id="sf-hp">THE HITCHING POST</p>
+      <p class="sf-lede">Newsletter. Recent projects, studio updates and industry insight.</p>
+      <form class="sy-newsletter sf-form" action={kitAction || undefined} method="post" data-configured={kitAction ? 'true' : 'false'}>
+        <label class="sr-only" for="sf-email">Email</label>
+        <span class="sf-prompt">&gt;</span><input id="sf-email" name="email_address" type="email" placeholder="EMAIL ADDRESS" autocomplete="email" required /><button type="submit" data-scr><span class="sf-l">[ JOIN ]</span></button>
+        <p class="sy-form-msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div>
+  <div class="sf-base">
+    <a href={idx[0].h} class="sf-brand" aria-label="Stockyard Studios home"><img src="/images/sy-mark-letter.png" alt="" width="558" height="166" /><span>STOCKYARD STUDIOS LLC © {new Date().getFullYear()}</span></a>
+    <span class="sf-mid">BOZEMAN, MT&nbsp;&nbsp;45.6770° N&nbsp;&nbsp;111.0429° W</span>
+    <span class="sf-icons">
+      <a href={SITE.socials.instagram} rel="me noopener" target="_blank" aria-label="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg></a>
+      <a href={SITE.socials.linkedin} rel="me noopener" target="_blank" aria-label="LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4.5 3A1.5 1.5 0 0 0 3 4.5v15A1.5 1.5 0 0 0 4.5 21h15a1.5 1.5 0 0 0 1.5-1.5v-15A1.5 1.5 0 0 0 19.5 3h-15Zm2.3 4.1a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8ZM5.6 10.6h2.5V18H5.6v-7.4Zm4.1 0h2.4v1c.4-.7 1.3-1.2 2.6-1.2 2.3 0 3 1.4 3 3.5V18h-2.5v-3.6c0-1-.2-1.8-1.3-1.8s-1.6.8-1.6 1.9V18H9.7v-7.4Z"/></svg></a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  // hover 5: underline draws in, label decodes (soft glyphs, fixed widths), block cursor blinks, faint row fill
+  const init = () => {
+    const f = document.querySelector<HTMLElement>('[data-sf]');
+    if (!f || f.dataset.ready) return; f.dataset.ready = '1';
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const G = '·:-_/\\|=+<>~^*';
+    f.querySelectorAll<HTMLElement>('[data-scr]').forEach((a) => {
+      const l = a.querySelector<HTMLElement>('.sf-l'); if (!l) return; const txt = l.textContent!;
+      l.setAttribute('aria-label', txt); l.textContent = '';
+      const cs = [...txt].map((c) => { const sp = document.createElement('span'); sp.className = 'sf-ch'; sp.textContent = c; sp.setAttribute('aria-hidden', 'true'); l.appendChild(sp); return sp; });
+      requestAnimationFrame(() => cs.forEach((sp) => (sp.style.width = `${sp.getBoundingClientRect().width}px`)));
+      let raf = 0, last = 0;
+      const go = () => {
+        cancelAnimationFrame(raf); const t0 = performance.now(); last = 0;
+        const tick = (n: number) => {
+          const T = n - t0, swap = T - last > 55; if (swap) last = T; let done = true;
+          cs.forEach((sp, i) => {
+            const c = txt[i]; if (' []'.includes(c)) return;
+            if (T < 90 + i * 26) { done = false; if (swap) sp.textContent = G[Math.floor(Math.random() * G.length)]; sp.style.opacity = '.4'; }
+            else if (sp.textContent !== c) { sp.textContent = c; sp.style.opacity = '1'; }
+          });
+          if (!done) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      };
+      a.addEventListener('mouseenter', go); a.addEventListener('focus', go);
+    });
+  };
+  document.addEventListener('astro:page-load', init); init();
+</script>
+
+<style is:global>
+  .sf { position: relative; z-index: 1; padding: var(--sy-space-9) var(--sy-gutter) var(--sy-space-5); border-top: 1px solid var(--sy-line-soft); font: 400 var(--sy-fs-micro)/1.2 var(--sy-font); letter-spacing: var(--sy-track-label); color: #fff; }
+  .sf a { color: #fff; text-decoration: none; }
+  .sf-grid { display: grid; grid-template-columns: 1.15fr 1fr 1.15fr; gap: var(--sy-space-7); padding-bottom: var(--sy-space-9); }
+  .sf-k { color: var(--sy-text-dim); margin: 0 0 var(--sy-space-3); font-size: inherit; letter-spacing: inherit; }
+  .sf-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--sy-line-soft); }
+  .sf-list a { position: relative; isolation: isolate; display: grid; grid-template-columns: 3.4em 1fr auto; align-items: center; min-height: var(--sy-tap); padding: 0 var(--sy-space-2); border-bottom: 1px solid var(--sy-line-soft); color: rgba(255,255,255,.62) !important; transition: color .15s ease-out, background-color .15s ease-out; }
+  .sf-n, .sf-d { color: rgba(255,255,255,.35); } .sf-d { text-align: right; }
+  .sf-l { white-space: nowrap; }
+  .sf-ch { display: inline-block; white-space: pre; text-align: center; transition: opacity .16s ease-out; }
+  .sf-lede { font-size: var(--sy-fs-small); letter-spacing: normal; line-height: 1.45; color: rgba(255,255,255,.62); margin: 0 0 var(--sy-space-4); max-width: 26rem; }
+  .sf-form { display: grid; grid-template-columns: auto 1fr auto; align-items: center; border-top: 1px solid var(--sy-line-soft); border-bottom: 1px solid var(--sy-line-soft); padding-left: var(--sy-space-2); }
+  .sf-prompt { color: rgba(255,255,255,.5); padding-right: var(--sy-space-2); }
+  .sf-form input { background: none; border: 0; color: #fff; font: inherit; letter-spacing: var(--sy-track-label); min-height: var(--sy-tap); caret-color: #fff; outline: none; min-width: 0; padding: 0; }
+  .sf-form input::placeholder { color: rgba(255,255,255,.35); }
+  .sf-form button { all: unset; cursor: pointer; position: relative; isolation: isolate; min-height: var(--sy-tap); display: flex; align-items: center; padding: 0 var(--sy-space-3); color: rgba(255,255,255,.75); }
+  .sf-form button:focus-visible, .sf-list a:focus-visible, .sf-icons a:focus-visible { outline: 1px solid #fff; outline-offset: -1px; }
+  .sf-form .sy-form-msg:empty { display: none; }
+  .sf-form .sy-form-msg { grid-column: 1 / -1; color: var(--sy-text-dim); margin: var(--sy-space-2) 0; letter-spacing: normal; }
+  .sf-base { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--sy-space-4); padding-top: var(--sy-space-4); border-top: 1px solid var(--sy-line-soft); color: rgba(255,255,255,.45); }
+  .sf-brand { display: inline-flex; align-items: center; gap: var(--sy-space-3); color: rgba(255,255,255,.62) !important; width: fit-content; }
+  .sf-brand img { height: 14px; width: auto; display: block; }
+  .sf-icons { display: flex; justify-content: flex-end; gap: var(--sy-space-1); }
+  .sf-icons a { position: relative; isolation: isolate; display: grid; place-items: center; width: var(--sy-tap); height: var(--sy-tap); color: rgba(255,255,255,.7) !important; transition: color .15s ease-out, background-color .15s ease-out; }
+  .sf-icons a:last-child { margin-right: -13px; }
+  /* hover 5 */
+  .sf-list a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform .3s steps(6); }
+  .sf-list a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+  :is(.sf-list a, .sf-form button):is(:hover, :focus-visible) { color: #fff !important; background: rgba(255,255,255,.09); }
+  .sf-list a:is(:hover, :focus-visible) .sf-n { color: #fff; }
+  :is(.sf-list a, .sf-form button):is(:hover, :focus-visible) .sf-l::after { content: ''; display: inline-block; width: .6em; height: 1em; background: #fff; margin-left: .35em; vertical-align: -.15em; animation: sf-blink 1.06s steps(1) infinite; }
+  .sf-icons a:hover { color: #fff !important; background: rgba(255,255,255,.09); }
+  .sf-icons a:hover::after { content: ''; position: absolute; left: 50%; bottom: 6px; width: 8px; height: 2px; margin-left: -4px; background: #fff; animation: sf-blink 1.06s steps(1) infinite; }
+  .sf-brand:hover { color: #fff !important; }
+  @keyframes sf-blink { 50% { opacity: 0; } }
+  @media (max-width: 900px) {
+    .sf-grid { grid-template-columns: 1fr; gap: var(--sy-space-7); }
+    .sf-base { grid-template-columns: 1fr auto; }
+    .sf-mid { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sf-list a::after { transition: none; } .sf-l::after, .sf-icons a::after { animation: none !important; } }
+</style>

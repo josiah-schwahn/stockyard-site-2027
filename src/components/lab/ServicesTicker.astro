@@ -1,0 +1,55 @@
+---
+// Services layout 5 (picked on /lab/home 2026-12-17): a ticker of service titles with a centre marker,
+// and a counter-scrolling ticker of skills underneath. Skills of the service on the marker light up.
+import { SERVICES } from '../../lib/services';
+const pad = (n: number) => String(n).padStart(2, '0');
+const words = (d: string) => d.replace(/\.$/, '').split(/, | and /);
+---
+<div class="st" data-st aria-label="Services">
+  <div class="st-wrap"><div class="st-track">
+    {[0, 1].map((k) => SERVICES.map((x, i) => (
+      <span class="st-item" data-i={i} aria-hidden={k === 1 ? 'true' : undefined}><span class="st-n">{pad(i + 1)}</span>{x.t}<i class="st-dot" aria-hidden="true"></i></span>
+    )))}
+  </div><span class="st-mark" aria-hidden="true"></span></div>
+  <div class="st-sub" aria-hidden="true"><div class="st-subtrack">
+    {[0, 1].map(() => SERVICES.map((x, i) => words(x.d).map((w) => <span class="st-w" data-i={i}>{w}</span>)))}
+  </div></div>
+  <ul class="sr-only">{SERVICES.map((x) => <li>{x.t}: {x.d}</li>)}</ul>
+</div>
+<script>
+  const init = () => {
+    const el = document.querySelector<HTMLElement>('[data-st]');
+    if (!el || el.dataset.ready) return; el.dataset.ready = '1';
+    const items = [...el.querySelectorAll<HTMLElement>('.st-item')], mark = el.querySelector<HTMLElement>('.st-mark')!;
+    const ws = [...el.querySelectorAll<HTMLElement>('.st-w')]; let cur = -1;
+    const tick = () => {
+      if (!el.isConnected) return clearInterval(iv);
+      const mx = mark.getBoundingClientRect().left; let best = 0, bd = 1e9;
+      items.forEach((it, k) => { const r = it.getBoundingClientRect(); const d = Math.abs(r.left + r.width / 2 - mx); if (d < bd) { bd = d; best = k; } });
+      items.forEach((it, k) => it.classList.toggle('is-on', k === best));
+      const i = Number(items[best].dataset.i);
+      if (i !== cur) { cur = i; ws.forEach((w) => w.classList.toggle('is-on', Number(w.dataset.i) === i)); }
+    };
+    const iv = setInterval(tick, 120); tick();
+  };
+  document.addEventListener('astro:page-load', init); init();
+</script>
+<style is:global>
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .st-wrap, .st-sub { position: relative; overflow: hidden; margin: 0 calc(var(--sy-gutter) * -1); -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .st-wrap { padding: 14px 0; }
+  .st-track, .st-subtrack { display: flex; width: max-content; animation: st-run 55s linear infinite; }
+  .st-subtrack { animation: st-run-r 90s linear infinite; }
+  @keyframes st-run { to { transform: translateX(-50%); } }
+  @keyframes st-run-r { from { transform: translateX(-50%); } to { transform: none; } }
+  .st-item { display: inline-flex; align-items: baseline; gap: var(--sy-space-3); font-size: var(--sy-fs-h2); line-height: 1.2; white-space: nowrap; padding: 0 var(--sy-space-5); color: rgba(255,255,255,.35); transition: color .3s ease-out; }
+  .st-item.is-on { color: #fff; }
+  .st-n { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); color: var(--sy-text-dim); }
+  .st-dot { display: inline-block; width: 6px; height: 6px; margin-left: var(--sy-space-5); border-radius: 50%; background: rgba(255,255,255,.3); align-self: center; }
+  .st-mark { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: linear-gradient(rgba(255,255,255,.5) 0 8px, transparent 8px calc(100% - 8px), rgba(255,255,255,.5) calc(100% - 8px)); }
+  .st-sub { margin-top: var(--sy-space-3); padding: var(--sy-space-3) 0; border-top: 1px solid var(--sy-line-soft); border-bottom: 1px solid var(--sy-line-soft); }
+  .st-w { font-size: .625rem; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: rgba(255,255,255,.3); padding: 0 var(--sy-space-4); border-right: 1px solid var(--sy-line-soft); transition: color .3s; }
+  .st-w.is-on { color: #fff; }
+  @media (max-width: 767px) { .st-item { font-size: var(--sy-fs-h3); } }
+  @media (prefers-reduced-motion: reduce) { .st-track, .st-subtrack { animation: none; } }
+</style>

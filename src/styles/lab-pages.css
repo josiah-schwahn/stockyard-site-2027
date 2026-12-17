@@ -1,0 +1,48 @@
+/* Shared styles for the /lab page rebuilds (work, about, contact). Same system as /lab/home:
+   black, faint dot grid, hairline rules with micro text set into them, Mundial only. */
+.lp-body { background: #000; color: #fff; font-family: var(--sy-font); }
+.lp-main { position: relative; z-index: 1; }
+:where(.lp-main) a { color: inherit; }
+
+/* page head: a micro rule, a big title with a block cursor, optional lede */
+.lp-head { padding: var(--sy-space-8) var(--sy-gutter) var(--sy-space-7); }
+.lp-rule { display: flex; align-items: center; gap: 6px; font-size: .5625rem; line-height: 1; letter-spacing: .14em; text-transform: uppercase; color: var(--sy-text-dim); white-space: nowrap; }
+.lp-rule i { display: block; height: 1px; background: var(--sy-line-soft); }
+.lp-rule .s { flex: 0 0 10px; } .lp-rule .g { flex: 1; } .lp-rule .e { flex: 0 0 34px; }
+.lp-rule b { font-weight: 400; color: #fff; }
+.lp-title { font-size: var(--sy-fs-display); line-height: 1; letter-spacing: -.03em; font-weight: 400; margin: var(--sy-space-6) 0 0; }
+.lp-title--md { font-size: var(--sy-fs-h1); line-height: 1.08; letter-spacing: -.02em; max-width: 62rem; }
+.lp-cur { display: inline-block; width: .42em; height: .78em; margin-left: .12em; background: #fff; vertical-align: -.02em; animation: lp-blink 1.06s steps(1) infinite; }
+.lp-title--md .lp-cur { width: .5em; height: .85em; }
+@keyframes lp-blink { 50% { opacity: 0; } }
+.lp-lede { font-size: var(--sy-fs-lead); line-height: 1.4; color: rgba(255,255,255,.8); max-width: 40rem; margin: var(--sy-space-5) 0 0; }
+.lp-head > * { animation: lp-in .6s var(--sy-ease) both; }
+.lp-head > :nth-child(2) { animation-delay: .06s; } .lp-head > :nth-child(3) { animation-delay: .12s; } .lp-head > :nth-child(4) { animation-delay: .18s; }
+@keyframes lp-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* sections */
+.lp-sec { padding: var(--sy-section) var(--sy-gutter) 0; }
+.lp-sec > .lp-rule { margin-bottom: var(--sy-space-6); }
+.lp-end { padding: var(--sy-section) var(--sy-gutter); display: flex; justify-content: flex-end; }
+
+/* table rows: hairlines, [nn] numbers, micro type */
+.lp-table { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--sy-line-soft); }
+.lp-table > li { border-bottom: 1px solid var(--sy-line-soft); }
+.lp-tr { position: relative; isolation: isolate; display: grid; align-items: center; gap: var(--sy-space-4); min-height: var(--sy-tap); padding: var(--sy-space-3) var(--sy-space-2); text-decoration: none; }
+.lp-tr .blockfx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.lp-n { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); color: rgba(255,255,255,.35); }
+.lp-micro { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); text-transform: uppercase; color: var(--sy-text-dim); }
+/* link rows share the footer hover: underline draws in, faint fill, numbers light up */
+a.lp-tr { color: rgba(255,255,255,.78); transition: color .15s ease-out, background-color .15s ease-out; }
+a.lp-tr::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform .3s steps(6); }
+a.lp-tr:is(:hover, :focus-visible) { color: #fff; background: rgba(255,255,255,.05); }
+a.lp-tr:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+a.lp-tr:is(:hover, :focus-visible) .lp-n { color: #fff; }
+a.lp-tr:focus-visible { outline: 1px solid #fff; outline-offset: -1px; }
+.lp-arrow { justify-self: end; font-size: .8rem; opacity: .5; transition: transform .25s var(--sy-ease), opacity .25s; }
+a.lp-tr:is(:hover, :focus-visible) .lp-arrow { opacity: 1; transform: translate(2px, -2px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-head > * { animation: none; } .lp-cur { animation: none; }
+  a.lp-tr, a.lp-tr::after, .lp-arrow { transition: none; }
+}

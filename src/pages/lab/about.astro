@@ -1,0 +1,138 @@
+---
+// About page rebuild (not linked, noindex). Studio statement, the dictionary entry, services (layout 5 ticker
+// plus a full readable list), team, brands, production partners. Copy is the current site's until Josiah sends new text.
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SyButton from '../../components/SyButton.astro';
+import LabFooter from '../../components/lab/LabFooter.astro';
+import DotGrid from '../../components/lab/DotGrid.astro';
+import ServicesTicker from '../../components/lab/ServicesTicker.astro';
+import { SERVICES } from '../../lib/services';
+import { TEAM } from '../../lib/team';
+import '../../styles/lab-pages.css';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const brands = [
+  ['APPLE.svg', 'Apple'], ['hyundai.svg', 'Hyundai'], ['Oakley_logo.svg', 'Oakley'], ['SIMMS-FISHING.svg', 'Simms Fishing'],
+  ['_701607936.svg', 'NFL'], ['Group.svg', 'Riot Games'], ['monster.svg', 'Monster Energy'], ['Toyota.svg', 'Toyota'],
+  ['Google.svg', 'Google'], ['arc-teryx.svg', "Arc'teryx"], ['Oregon_Ducks_logo.svg', 'Oregon Ducks'], ['Bauer.svg', 'Bauer'],
+  ['Glock.svg', 'Glock'], ['bigsky.svg', 'Big Sky'], ['sweet_protection.svg', 'Sweet Protection'],
+];
+---
+<Base title="About prototype" noindex chrome={false} bodyClass="lp-body">
+  <SiteHeader lab />
+  <DotGrid />
+  <main id="main" class="lp-main la">
+    <header class="lp-head">
+      <div class="lp-rule"><i class="s"></i><span>[03] ABOUT</span><i class="g"></i><span>BOZEMAN, MT</span><i class="e"></i></div>
+      <h1 class="lp-title lp-title--md">A multidisciplinary VFX studio in Bozeman, Montana. We elevate stories and build brands through our services, systems, and collaboration.<span class="lp-cur" aria-hidden="true"></span></h1>
+    </header>
+
+    <section class="lp-sec la-def" aria-label="Definition">
+      <div class="lp-rule"><i class="s"></i><span>DEFINITION</span><i class="g"></i></div>
+      <dl class="la-dl">
+        <dt><span class="la-word">stock·yard</span><span class="la-ph">/ˈstɑːkˌjɑrd/</span><span class="lp-micro">noun.</span></dt>
+        <dd><span class="lp-n">[01]</span>A place where goods, resources, or livestock are gathered, organized, and prepared.</dd>
+        <dd><span class="lp-n">[02]</span>A studio where CGI, VFX, and animations are designed, created, and rendered.</dd>
+      </dl>
+    </section>
+
+    <section class="lp-sec la-svc" aria-labelledby="la-svc-h">
+      <div class="lp-rule"><i class="s"></i><span id="la-svc-h">SERVICES</span><i class="g"></i><span>{pad(SERVICES.length)}</span><i class="e"></i></div>
+      <ServicesTicker />
+      <ol class="lp-table la-svc-list">
+        {SERVICES.map((s, i) => (
+          <li class="lp-tr la-svc-row"><span class="lp-n">[{pad(i + 1)}]</span><h2 class="la-svc-t">{s.t}</h2><p class="la-svc-d">{s.d}</p></li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="lp-sec" aria-labelledby="la-team-h">
+      <div class="lp-rule"><i class="s"></i><span id="la-team-h">TEAM</span><i class="g"></i><span>{pad(TEAM.length)}</span><i class="e"></i></div>
+      <ul class="la-team">
+        {TEAM.map((m, i) => (
+          <li class="la-card">
+            <span class="syb__rule syb__rule--top" aria-hidden="true"><i class="syb__s"></i><span class="syb__mt">{pad(i + 1)}</span><i class="syb__g"></i></span>
+            <p class="lp-micro la-role">{m.role}</p>
+            {m.page ? <a href={m.page} class="la-name la-name--link">{m.name} <span aria-hidden="true">↗</span></a> : <p class="la-name">{m.name}</p>}
+            <div class="la-links">
+              <a href={`mailto:${m.email}?subject=Howdy!`}>{m.email}</a>
+              {m.phone && <a href={`tel:+1${m.phone.replace(/\D/g, '')}`}>{m.phone}</a>}
+            </div>
+            <span class="syb__rule syb__rule--bot" aria-hidden="true"><i class="syb__g"></i><span class="syb__mt">STOCKYARD</span><i class="syb__e"></i></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="lp-sec" aria-labelledby="la-brands-h">
+      <div class="lp-rule"><i class="s"></i><span id="la-brands-h">BRANDS WE'VE WORKED WITH</span><i class="g"></i><span>{pad(brands.length)}</span><i class="e"></i></div>
+      <ul class="la-brands">
+        {brands.map(([f, a]) => <li><img src={`/images/${f}`} loading="lazy" alt={a} class:list={{ 'is-apple': f === 'APPLE.svg' }} /></li>)}
+      </ul>
+    </section>
+
+    <section class="lp-sec la-partner" aria-labelledby="la-mr-h">
+      <div class="lp-rule"><i class="s"></i><span id="la-mr-h">PRODUCTION PARTNERS</span><i class="g"></i></div>
+      <div class="la-partner__grid">
+        <div>
+          <p class="la-partner__text">Different function, formed by the same history. Stockyard and Mission Ranch collaborate closely, leveraging each other’s skill sets to service clients from A → Z through the production and post processes.</p>
+          <SyButton label="Our story" num="01" href="/mission-ranch/" />
+        </div>
+        <div class="la-partner__logos" aria-label="Stockyard Studios and Mission Ranch">
+          <img src="/images/SY_secondary_logo.svg" loading="lazy" alt="Stockyard Studios" />
+          <span aria-hidden="true">//</span>
+          <img src="/images/White_MR_Full_Staggered-p-800.webp" loading="lazy" alt="Mission Ranch" />
+        </div>
+      </div>
+    </section>
+
+    <div class="lp-end"><SyButton label="Start a project" num="04" href="/lab/contact/" /></div>
+  </main>
+  <LabFooter lab />
+</Base>
+
+<style is:global>
+  .la-dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--sy-space-3) var(--sy-space-7); align-items: start; }
+  .la-dl dt { grid-row: span 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sy-space-2) var(--sy-space-4); }
+  .la-word { font-size: var(--sy-fs-h2); letter-spacing: -.01em; }
+  .la-ph { font-size: var(--sy-fs-lead); color: rgba(255,255,255,.7); }
+  .la-dl dd { margin: 0; display: grid; grid-template-columns: 3.4em 1fr; align-items: baseline; padding: var(--sy-space-4) 0; border-bottom: 1px solid var(--sy-line-soft); font-size: var(--sy-fs-lead); line-height: 1.35; }
+  .la-dl dd:first-of-type { border-top: 1px solid var(--sy-line-soft); }
+
+  .la-svc .st { margin-bottom: var(--sy-space-8); }
+  .la-svc-row { grid-template-columns: 3.4em minmax(0, 1fr) minmax(0, 1.4fr); align-items: baseline; padding-block: var(--sy-space-4); }
+  .la-svc-t { margin: 0; font-size: var(--sy-fs-lead); font-weight: 400; }
+  .la-svc-d { margin: 0; font-size: var(--sy-fs-small); line-height: 1.55; color: rgba(255,255,255,.7); }
+
+  .la-team { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sy-space-6); }
+  .la-card { --soft: rgba(255,255,255,.22); position: relative; display: grid; align-content: start; gap: var(--sy-space-2); padding: var(--sy-space-5) var(--sy-space-4); margin: 6px 0; }
+  .la-card:hover { --soft: rgba(255,255,255,.6); }
+  .la-role { margin: 0; }
+  .la-name { margin: 0; font-size: var(--sy-fs-h3); line-height: 1.15; color: #fff; text-decoration: none; }
+  .la-name--link span { font-size: .5em; vertical-align: .5em; opacity: .7; }
+  .la-name--link:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+  .la-links { display: grid; gap: 2px; margin-top: var(--sy-space-2); font-size: var(--sy-fs-small); }
+  .la-links a { color: rgba(255,255,255,.62); text-decoration: none; width: fit-content; background: linear-gradient(#fff, #fff) 0 100% / 0 1px no-repeat; transition: background-size .3s steps(6), color .15s; overflow-wrap: anywhere; }
+  .la-links a:is(:hover, :focus-visible) { color: #fff; background-size: 100% 1px; }
+
+  .la-brands { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--sy-line-soft); border-left: 1px solid var(--sy-line-soft); }
+  .la-brands li { margin: 0; display: flex; align-items: center; justify-content: center; height: clamp(84px, 9vw, 150px); padding: var(--sy-space-5); border-right: 1px solid var(--sy-line-soft); border-bottom: 1px solid var(--sy-line-soft); transition: background-color .2s; }
+  .la-brands img { width: 62%; height: clamp(26px, 3vw, 52px); object-fit: contain; opacity: .55; filter: brightness(0) invert(1); transition: opacity .25s; }
+  .la-brands img.is-apple { height: clamp(30px, 3.4vw, 58px); }
+  .la-brands li:hover { background: rgba(255,255,255,.04); } .la-brands li:hover img { opacity: 1; }
+
+  .la-partner__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sy-space-8); align-items: center; }
+  .la-partner__text { font-size: var(--sy-fs-lead); line-height: 1.4; margin: 0 0 var(--sy-space-6); max-width: 34rem; }
+  .la-partner__logos { display: flex; align-items: center; justify-content: center; gap: var(--sy-space-6); font-size: var(--sy-fs-h2); color: var(--sy-text-dim); }
+  .la-partner__logos img { width: min(40%, 200px); height: auto; }
+
+  @media (max-width: 991px) { .la-team { grid-template-columns: repeat(2, minmax(0, 1fr)); } .la-brands { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 767px) {
+    .la-dl { grid-template-columns: 1fr; } .la-dl dt { grid-row: auto; margin-bottom: var(--sy-space-3); }
+    .la-svc-row { grid-template-columns: 2.6em 1fr; } .la-svc-d { grid-column: 2; }
+    .la-team { grid-template-columns: 1fr; gap: var(--sy-space-3); }
+    .la-brands li { padding: var(--sy-space-3); }
+    .la-partner__grid { grid-template-columns: 1fr; gap: var(--sy-space-7); }
+  }
+</style>
