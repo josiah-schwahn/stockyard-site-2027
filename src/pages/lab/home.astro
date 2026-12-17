@@ -7,6 +7,8 @@ import { Image } from 'astro:assets';
 import { getProjects } from '../../lib/projects';
 import { DISCIPLINE_LABELS, SITE } from '../../lib/site';
 import { embedUrl } from '../../lib/video';
+import settings from '../../content/settings/site.json';
+const kitAction = (settings as { newsletterAction?: string }).newsletterAction || '';
 
 const all = (await getProjects()).filter((p) => p.data.thumbnail);
 // Carousel: the most recent work first (2025 and later), topped up to 10 slides.
@@ -166,6 +168,63 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
     </section>
   </main>
 
+  <!-- 8. Footer: four variations for review, picked with &footer=1..4 (default 1) -->
+  <footer class="hf hf--1" data-fv="1">
+    <div class="hf1-cta" data-type-on="LET'S MAKE SOMETHING THAT HOLDS UP."><span class="hf-typed"></span><span class="hf-blk"></span></div>
+    <a class="hf1-mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    <div class="hf-bar">
+      <a href="/lab/home/" class="hf-cell" aria-label="Stockyard Studios home"><img src="/images/sy-mark-letter.png" alt="" width="558" height="166" class="hf-sy" /></a>
+      <nav class="hf-cell hf-links" aria-label="Footer"><a href="/work/">[ WORK ]</a><a href="/about/">[ ABOUT ]</a><a href="/contact/">[ CONTACT ]</a></nav>
+      <nav class="hf-cell hf-links" aria-label="Social"><a href={SITE.socials.instagram} rel="me noopener" target="_blank">[ INSTAGRAM ]</a><a href={SITE.socials.linkedin} rel="me noopener" target="_blank">[ LINKEDIN ]</a></nav>
+      <span class="hf-cell hf-dim hf-end">BZN&nbsp;<b class="h-clock__t">--:--</b></span>
+    </div>
+    <div class="hf-legal"><span>© {new Date().getFullYear()} Stockyard Studios LLC</span><span>45.6770° N 111.0429° W</span></div>
+  </footer>
+
+  <footer class="hf hf--2" data-fv="2">
+    <div class="hf2-cols">
+      <div><p class="hf-k">CONTACT</p><a class="hf-big" href={`mailto:${SITE.email}`}>{SITE.email}</a></div>
+      <div><p class="hf-k">INDEX</p><a href="/work/">Work</a><a href="/about/">About</a><a href="/contact/">Contact</a></div>
+      <div><p class="hf-k">FOLLOW</p><a href={SITE.socials.instagram} rel="me noopener" target="_blank">Instagram</a><a href={SITE.socials.linkedin} rel="me noopener" target="_blank">LinkedIn</a></div>
+    </div>
+    <canvas class="hf2-dots" aria-hidden="true"></canvas>
+    <div class="hf-legal"><span>© {new Date().getFullYear()} Stockyard Studios LLC</span><span>Bozeman, Montana · BZN <b class="h-clock__t">--:--</b></span></div>
+  </footer>
+
+  <footer class="hf hf--3" data-fv="3">
+    <div class="hf3-grid">
+      <section class="hf3-news" aria-labelledby="hf3-hp">
+        <p class="hf-k" id="hf3-hp">[ THE HITCHING POST ]</p>
+        <p class="hf3-lede">Our newsletter: recent projects, studio updates and industry insight.</p>
+        <form class="sy-newsletter hf3-form" action={kitAction || undefined} method="post" data-configured={kitAction ? 'true' : 'false'}>
+          <label class="sr-only" for="hf3-email">Email</label>
+          <span class="hf3-prompt">&gt;</span><input id="hf3-email" name="email_address" type="email" placeholder="EMAIL" autocomplete="email" required /><button type="submit">JOIN</button>
+          <p class="sy-form-msg" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+      <ol class="hf3-index">
+        <li><a href="/work/"><span>01</span>Work</a></li>
+        <li><a href="/about/"><span>02</span>About</a></li>
+        <li><a href="/contact/"><span>03</span>Contact</a></li>
+        <li><a href={SITE.socials.instagram} rel="me noopener" target="_blank"><span>04</span>Instagram</a></li>
+        <li><a href={SITE.socials.linkedin} rel="me noopener" target="_blank"><span>05</span>LinkedIn</a></li>
+      </ol>
+    </div>
+    <div class="hf-legal"><a href={`mailto:${SITE.email}`}>{SITE.email}</a><span>© {new Date().getFullYear()} Stockyard Studios LLC · BZN <b class="h-clock__t">--:--</b></span></div>
+  </footer>
+
+  <footer class="hf hf--4" data-fv="4">
+    <div class="hf4-line">
+      <div class="hf4-type" data-type-on="END OF FILE. WELCOME BACK ANYTIME."><span class="hf-typed"></span><span class="hf-blk"></span></div>
+      <a class="hf4-mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    </div>
+    <div class="hf-bar">
+      <span class="hf-cell hf-dim">© {new Date().getFullYear()} STOCKYARD STUDIOS LLC</span>
+      <nav class="hf-cell hf-links" aria-label="Footer"><a href="/work/">[ WORK ]</a><a href="/about/">[ ABOUT ]</a><a href="/contact/">[ CONTACT ]</a><a href={SITE.socials.instagram} rel="me noopener" target="_blank">[ IG ]</a><a href={SITE.socials.linkedin} rel="me noopener" target="_blank">[ IN ]</a></nav>
+      <span class="hf-cell hf-dim hf-end">BZN&nbsp;<b class="h-clock__t">--:--</b></span>
+    </div>
+  </footer>
+
   <script>
     const run = () => {
       const body = document.body;
@@ -199,6 +258,51 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
       document.querySelectorAll('[data-menu]').forEach((b) => b.addEventListener('click', () => setMenu(!menu.classList.contains('is-open'))));
       menu.querySelectorAll('[data-close]').forEach((a) => a.addEventListener('click', () => setMenu(false)));
       addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) setMenu(false); });
+
+
+      /* ---------- footer variations ---------- */
+      const fv = (location.search.match(/footer=(\d)/) || [])[1] || '1';
+      const foot = document.querySelector<HTMLElement>(`.hf[data-fv="${fv}"]`) ?? document.querySelector<HTMLElement>('.hf')!;
+      foot.classList.add('is-active');
+      document.querySelectorAll('.h-clock__t').forEach((c) => (c.textContent = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Denver' }).format(new Date())));
+      // chunky typewriter when the footer scrolls into view
+      foot.querySelectorAll<HTMLElement>('[data-type-on]').forEach((el) => {
+        const out = el.querySelector('.hf-typed')!, str = el.dataset.typeOn!;
+        if (reduce) { out.textContent = str; return; }
+        new IntersectionObserver((ents, obs) => {
+          if (!ents[0].isIntersecting) return; obs.disconnect(); el.classList.add('is-typing');
+          let i = 0; const step = () => { i += 1 + Math.floor(Math.random() * 2); out.textContent = str.slice(0, i); if (i < str.length) setTimeout(step, 45 + Math.random() * 70); else el.classList.remove('is-typing'); };
+          step();
+        }, { threshold: .6 }).observe(el);
+      });
+      // footer 2: dot wordmark that springs on from its centre and then breathes, same language as the intro
+      const fc = foot.querySelector<HTMLCanvasElement>('.hf2-dots');
+      if (fc) {
+        const fx = fc.getContext('2d')!;
+        const im = new Image(); im.src = '/images/sy-mark-primary.png';
+        im.onload = () => {
+          const Wd = fc.clientWidth, G = Wd < 768 ? 3.5 : 8, Hd = Math.round(Wd * (im.height / im.width));
+          const dp = Math.min(devicePixelRatio || 1, 2); fc.width = Wd * dp; fc.height = Hd * dp; fc.style.height = `${Hd}px`; fx.setTransform(dp, 0, 0, dp, 0, 0);
+          const off = document.createElement('canvas'); off.width = Wd; off.height = Hd; const ox = off.getContext('2d')!; ox.drawImage(im, 0, 0, Wd, Hd);
+          const a = ox.getImageData(0, 0, Wd, Hd).data, R = G * .46 * .85, pts: { x: number; y: number; c: number; j: number }[] = [];
+          for (let r = 0, y = G * .433; y < Hd; r++, y += G * .866) for (let x = r % 2 ? G / 2 : G / 4; x < Wd; x += G) {
+            const X = Math.round(x), Y = Math.round(y); pts.push({ x, y, c: a[(Y * Wd + X) * 4 + 3] / 255, j: Math.random() });
+          }
+          const spring = (t: number) => 1 - Math.cos(t * Math.PI * 2.6) * Math.exp(-t * 3.2);
+          let t0 = 0;
+          const frame = (now: number) => {
+            const T = (now - t0) / 1000; fx.clearRect(0, 0, Wd, Hd); fx.fillStyle = '#fff';
+            for (const p of pts) {
+              const cd = Math.hypot((p.x - Wd / 2) / (Wd / 2), (p.y - Hd / 2) / (Hd / 2)) / 1.2;
+              const u = Math.min(1, Math.max(0, (T * 1000 - cd * 560 - p.j * 50) / 700));
+              const v = p.c > .02 ? p.c * spring(u) * (1 + .16 * Math.min(1, u * 1.25) * Math.sin(T / 2.6 * 6.283 - cd * 2.4 + p.j * .5)) : .1;
+              fx.globalAlpha = Math.min(1, .18 + v * 1.1); fx.beginPath(); fx.arc(p.x, p.y, R * Math.max(.1, Math.min(v, 1.9)), 0, 6.283); fx.fill();
+            }
+            requestAnimationFrame(frame);
+          };
+          new IntersectionObserver((ents, obs) => { if (ents[0].isIntersecting) { obs.disconnect(); t0 = performance.now() - (reduce ? 5000 : 0); requestAnimationFrame(frame); } }, { threshold: .3 }).observe(fc);
+        };
+      }
 
       /* ---------- dot field ---------- */
       const cv = document.querySelector<HTMLCanvasElement>('.h-dots')!;
@@ -568,6 +672,67 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
     .h-nav--3 .h3-mid { display: none; }
     .h-nav.h-nav--4 { grid-template-columns: 1fr auto; } .h-nav.h-nav--3 { grid-template-columns: 1fr auto; }
     .h-menu__links a { font-size: clamp(2.5rem, 12vw, 4rem); }
+  }
+
+
+  /* ---------- footer variations ---------- */
+  .h-close { display: none; }
+  .hf { position: relative; z-index: 1; padding: var(--sy-section) var(--sy-gutter) var(--sy-space-5); border-top: 1px solid var(--sy-line-soft); font-family: var(--sy-font); color: #fff; }
+  .hf[data-fv]:not(.is-active) { display: none; }
+  .hf a { color: #fff; text-decoration: none; }
+  .hf-k { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); color: var(--sy-text-dim); margin: 0 0 var(--sy-space-4); }
+  .hf-blk { display: inline-block; width: .55em; height: 1em; background: #fff; margin-left: .1em; vertical-align: -.1em; animation: h-blink 1.06s steps(1) infinite; }
+  .is-typing .hf-blk { animation: none; }
+  .hf-bar { display: grid; grid-template-columns: auto 1fr auto auto; border-top: 1px solid var(--sy-line-soft); border-bottom: 1px solid var(--sy-line-soft); font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); }
+  .hf-cell { display: flex; align-items: center; min-height: var(--sy-tap); padding: 0 var(--sy-space-5); border-right: 1px solid var(--sy-line-soft); }
+  .hf-cell:first-child { padding-left: 0; } .hf-end { padding-right: 0; border-right: 0; }
+  .hf-sy { height: 18px; width: auto; display: block; }
+  .hf-dim { color: var(--sy-text-dim); } .hf-dim b { color: #fff; font-weight: 400; }
+  .hf-links { gap: var(--sy-space-2); }
+  .hf-links a { position: relative; isolation: isolate; padding: var(--sy-space-2); }
+  .hf-links a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #fff; clip-path: inset(0 100% 0 0); transition: clip-path .18s steps(3); }
+  .hf-links a:hover, .hf-links a:focus-visible { color: #000; transition: color 0s .06s; }
+  .hf-links a:hover::before, .hf-links a:focus-visible::before { clip-path: inset(0); }
+  .hf-legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--sy-space-3); padding-top: var(--sy-space-4); font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-button); color: var(--sy-text-dim); }
+  .hf-legal b { color: #fff; font-weight: 400; }
+  /* 1 */
+  .hf1-cta { font-size: var(--sy-fs-small); letter-spacing: var(--sy-track-label); min-height: 1.2em; }
+  .hf1-mail { display: block; width: fit-content; font-size: min(var(--sy-fs-display), 8.2vw); line-height: 1; letter-spacing: -.03em; margin: var(--sy-space-5) 0 var(--sy-space-9); overflow-wrap: anywhere; background: linear-gradient(#fff, #fff) 0 100% / 0 2px no-repeat; transition: background-size .5s steps(6); }
+  .hf1-mail:hover, .hf1-mail:focus-visible { background-size: 100% 2px; }
+  /* 2 */
+  .hf2-cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--sy-space-7); }
+  .hf2-cols > div { display: grid; align-content: start; gap: var(--sy-space-2); font-size: var(--sy-fs-body); }
+  .hf2-cols a:not(.hf-big):hover { color: var(--sy-text-dim); }
+  .hf-big { font-size: min(var(--sy-fs-h2), 7.4vw); letter-spacing: -.02em; overflow-wrap: anywhere; }
+  .hf2-dots { display: block; width: 100%; margin: var(--sy-space-9) 0 var(--sy-space-4); }
+  /* 3 */
+  .hf3-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--sy-space-9); padding-bottom: var(--sy-space-9); }
+  .hf3-lede { font-size: var(--sy-fs-lead); line-height: 1.3; margin: 0 0 var(--sy-space-6); max-width: 28rem; }
+  .hf3-form { display: grid; grid-template-columns: auto 1fr auto; align-items: center; border-bottom: 1px solid #fff; max-width: 34rem; }
+  .hf3-prompt { font-size: var(--sy-fs-body); padding-right: var(--sy-space-3); }
+  .hf3-form input { background: none; border: 0; color: #fff; font: inherit; font-size: var(--sy-fs-body); letter-spacing: var(--sy-track-button); min-height: var(--sy-tap); caret-color: #fff; caret-shape: block; outline: none; }
+  .hf3-form button { all: unset; cursor: pointer; font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); padding: var(--sy-space-3) var(--sy-space-4); position: relative; isolation: isolate; }
+  .hf3-form button::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #fff; clip-path: inset(0 100% 0 0); transition: clip-path .18s steps(3); }
+  .hf3-form button:hover, .hf3-form button:focus-visible { color: #000; } .hf3-form button:hover::before, .hf3-form button:focus-visible::before { clip-path: inset(0); }
+  .hf3-form .sy-form-msg { grid-column: 1 / -1; font-size: var(--sy-fs-micro); color: var(--sy-text-dim); margin: var(--sy-space-2) 0 0; }
+  .hf3-index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--sy-line-soft); }
+  .hf3-index a { display: flex; align-items: baseline; gap: var(--sy-space-4); font-size: var(--sy-fs-h3); padding: var(--sy-space-3) 0; border-bottom: 1px solid var(--sy-line-soft); transition: padding-left var(--sy-dur-base) var(--sy-ease); }
+  .hf3-index a span { font-size: var(--sy-fs-micro); color: var(--sy-text-dim); letter-spacing: var(--sy-track-label); }
+  .hf3-index a:hover, .hf3-index a:focus-visible { padding-left: var(--sy-space-4); }
+  .hf3-index a:hover::after { content: ''; display: inline-block; width: .45em; height: .85em; background: #fff; animation: h-blink 1.06s steps(1) infinite; }
+  /* 4 */
+  .hf--4 { padding-top: var(--sy-space-8); }
+  .hf4-line { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--sy-space-4); padding-bottom: var(--sy-space-6); }
+  .hf4-type { font-size: var(--sy-fs-small); letter-spacing: var(--sy-track-label); min-height: 1.2em; }
+  .hf4-mail { font-size: var(--sy-fs-h3); background: linear-gradient(#fff, #fff) 0 100% / 0 1px no-repeat; transition: background-size .4s steps(5); }
+  .hf4-mail:hover, .hf4-mail:focus-visible { background-size: 100% 1px; }
+  .hf--4 .hf-bar { border-bottom: 0; grid-template-columns: auto 1fr auto; }
+  .hf--4 .hf-links { justify-content: flex-end; }
+  @media (max-width: 767px) {
+    .hf-bar, .hf--4 .hf-bar { grid-template-columns: 1fr; }
+    .hf-cell { padding: 0; border-right: 0; border-bottom: 1px solid var(--sy-line-soft); } .hf-cell:last-child { border-bottom: 0; }
+    .hf-links { flex-wrap: wrap; gap: 0 var(--sy-space-1); } .hf-links a:first-child { margin-left: calc(var(--sy-space-2) * -1); } .hf--4 .hf-links { justify-content: flex-start; }
+    .hf2-cols, .hf3-grid { grid-template-columns: 1fr; gap: var(--sy-space-7); }
   }
 
   /* ---------- buttons ---------- */
