@@ -1,0 +1,50 @@
+---
+// Stockyard button (signed off 2026-12-17, R4-01 on /lab/buttons).
+// Hairline top and bottom rules with micro text set into them: a number top-left, and bottom-right either the
+// project's discipline tags (project links) or ENTER (everything else). Small arrow on the right.
+// Dim at rest; on hover it scales up a touch, turns fully white, and the locked block flicker (blockfx "sy") fills the back.
+interface Props {
+  label: string;
+  num?: string;
+  tags?: string[];        // project links only
+  enter?: string;         // bottom text when there are no tags
+  href?: string;
+  icon?: 'arrow' | 'play';
+  full?: boolean;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { label, num = '01', tags, enter = 'ENTER', href, icon = 'arrow', full = false, class: cls, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+const bottom = tags && tags.length ? tags.join(' · ') : enter;
+---
+<Tag href={href} type={href ? undefined : 'button'} class:list={['syb', { 'syb--full': full }, cls]} data-blockfx="sy" {...rest}>
+  <span class="syb__rule syb__rule--top" aria-hidden="true"><i class="syb__s"></i><span class="syb__mt">{num}</span><i class="syb__g"></i></span>
+  <span class="syb__label">{label}</span>
+  <span class="syb__icon" aria-hidden="true">{icon === 'play' ? '▶' : '↗'}</span>
+  <span class="syb__rule syb__rule--bot"><i class="syb__g"></i><span class="syb__mt">{bottom}</span><i class="syb__e"></i></span>
+</Tag>
+
+<script>
+  import { initBlockFx } from '../scripts/blockfx';
+  document.addEventListener('astro:page-load', () => initBlockFx()); initBlockFx();
+</script>
+
+<style is:global>
+  .syb { --soft: rgba(255,255,255,.22); position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: space-between; gap: var(--sy-space-5); min-width: 15rem; min-height: 3.5rem; margin: 6px 0; padding: 0 var(--sy-space-3) 0 var(--sy-space-4); background: none; border: 0; color: #fff; font: inherit; font-family: var(--sy-font); font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); text-transform: uppercase; text-decoration: none; text-align: left; cursor: pointer; opacity: .62; transform-origin: 50% 50%; transition: opacity .25s ease-out, transform .3s var(--sy-ease); -webkit-tap-highlight-color: transparent; }
+  .syb--full { display: flex; width: 100%; }
+  .syb:is(:hover, :focus-visible) { opacity: 1; transform: scale(1.015); --soft: #fff; }
+  .syb:active { transform: scale(1.005); }
+  .syb:focus-visible { outline: 1px solid #fff; outline-offset: 6px; }
+  .syb__label { white-space: nowrap; }
+  .syb__icon { flex: none; font-size: .8rem; line-height: 1; opacity: .8; transition: transform .25s var(--sy-ease), opacity .25s; }
+  .syb__icon:where(:not(:empty)) { min-width: .8rem; text-align: center; }
+  .syb:is(:hover, :focus-visible) .syb__icon { opacity: 1; transform: translate(2px, -2px); }
+  .syb__rule { position: absolute; left: 0; right: 0; height: 0; display: flex; align-items: center; gap: 6px; pointer-events: none; }
+  .syb__rule--top { top: 0; } .syb__rule--bot { bottom: 0; }
+  .syb__rule i { display: block; height: 1px; background: var(--soft); transition: background-color .25s ease-out; }
+  .syb__s { width: 10px; } .syb__e { width: 34px; } .syb__g { flex: 1; }
+  .syb__mt { font-size: .5625rem; letter-spacing: .14em; line-height: 1; white-space: nowrap; }
+  .syb .blockfx { position: absolute; inset: 1px 0; width: 100%; height: calc(100% - 2px); z-index: -1; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .syb, .syb__icon { transition: none; } .syb:is(:hover, :focus-visible) { transform: none; } }
+</style>

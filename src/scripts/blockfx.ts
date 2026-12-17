@@ -9,11 +9,11 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function attach(el: HTMLElement) {
   if (el.dataset.blockfxReady) return; el.dataset.blockfxReady = '1';
-  // 'sy' = the locked Stockyard fill (Josiah 2026-12-17): stepped left-to-right sweep, 10px spacing, 60% brightness, blocks 20% smaller
+  // 'sy' = the locked Stockyard fill (Josiah 2026-12-17): flicker-in (H-05B), blocks at 76.5% of H-05 brightness (90% then 15% less)
   const locked = el.dataset.blockfx === 'sy';
-  const preset = locked ? 'sq-sweep' : (el.dataset.blockfx || 'sq-centre');
+  const preset = locked ? 'sq-flicker' : (el.dataset.blockfx || 'sq-centre');
   // optional tuning: data-blockfx-gap (grid spacing px), data-blockfx-alpha (brightness multiplier), data-blockfx-skip (share of empty cells)
-  const GAP = Number(el.dataset.blockfxGap) || (locked ? 10 : 0), AM = Number(el.dataset.blockfxAlpha) || (locked ? .6 : 1), SKIP = Number(el.dataset.blockfxSkip) || 0, SZ = Number(el.dataset.blockfxSize) || (locked ? .8 : 1);
+  const GAP = Number(el.dataset.blockfxGap) || 0, AM = Number(el.dataset.blockfxAlpha) || (locked ? .765 : 1), SKIP = Number(el.dataset.blockfxSkip) || 0, SZ = Number(el.dataset.blockfxSize) || 1;
   const dots = preset.startsWith('dot');
   const cv = document.createElement('canvas'); cv.className = 'blockfx'; cv.setAttribute('aria-hidden', 'true');
   el.prepend(cv);

@@ -3,6 +3,7 @@
 // featured-work carousel, full work index. Built for Josiah's review before it replaces /.
 import Base from '../../layouts/Base.astro';
 import Arrows from '../../components/Arrows.astro';
+import SyButton from '../../components/SyButton.astro';
 import { Image } from 'astro:assets';
 import { getProjects } from '../../lib/projects';
 import { DISCIPLINE_LABELS, SITE } from '../../lib/site';
@@ -107,11 +108,9 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
               <p class="h-slide__meta">[ {disc(p.data.disciplines)} ]</p>
               <div class="h-slide__cta">
                 {embedUrl(p.data.video) && (
-                  <button type="button" class="h-btn h-btn--solid" data-video={embedUrl(p.data.video)} data-video-title={`${p.data.brand} – ${p.data.title}`} tabindex={i === 0 ? 0 : -1}>
-                    <svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true"><path d="M0 0l10 6-10 6z" fill="currentColor" /></svg> Play film
-                  </button>
+                  <SyButton label="Play film" num={pad(i + 1)} enter="PLAY" icon="play" data-video={embedUrl(p.data.video)} data-video-title={`${p.data.brand} – ${p.data.title}`} tabindex={i === 0 ? 0 : -1} />
                 )}
-                <a class="h-btn h-btn--ghost" href={`/work/${p.id}/`} tabindex={i === 0 ? 0 : -1}>View project</a>
+                <SyButton label="View project" num={pad(i + 1)} href={`/work/${p.id}/`} tags={p.data.disciplines.map((x) => DISCIPLINE_LABELS[x] ?? x)} tabindex={i === 0 ? 0 : -1} />
               </div>
             </div>
           </article>
@@ -152,12 +151,13 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
       <div class="h-index__peek" aria-hidden="true">{index.map((p, i) => <Image src={p.data.thumbnail!} alt="" widths={[640]} sizes="320px" loading="lazy" data-i={i} />)}</div>
       <ol class="h-list">
         {index.map((p, i) => (
-          <li><a href={`/work/${p.id}/`} class="h-row" data-i={i}>
+          <li><a href={`/work/${p.id}/`} class="h-row" data-i={i} data-blockfx="sy">
             <span class="n">{pad(i + 1)}</span><span class="b">{p.data.brand}</span><span class="t">{p.data.title}</span><span class="d">{disc(p.data.disciplines)}</span>
             <Arrows class="is_90 h-row__arrows" />
           </a></li>
         ))}
       </ol>
+      <div class="h-index__more"><SyButton label="See all work" num={pad(index.length)} href="/work/" full /></div>
     </section>
 
     <!-- 7. Closing CTA -->
@@ -804,6 +804,9 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   }
 
   /* ---------- buttons ---------- */
+  .h-index__more { margin-top: var(--sy-space-6); }
+  .h-row { isolation: isolate; }
+  .h-row .blockfx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
   .h-btn { --c: #fff; display: inline-flex; align-items: center; gap: var(--sy-space-3); min-height: var(--sy-tap); padding: 0 var(--sy-space-5); border: 1px solid var(--c); font: inherit; font-size: var(--sy-fs-small); letter-spacing: var(--sy-track-button); text-transform: uppercase; text-decoration: none; cursor: pointer; position: relative; isolation: isolate; overflow: hidden; transition: color var(--sy-dur-base) var(--sy-ease); }
   .h-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: scaleY(0); transform-origin: 50% 100%; transition: transform var(--sy-dur-base) var(--sy-ease); }
   .h-btn--solid { background: #fff; color: #000; }
