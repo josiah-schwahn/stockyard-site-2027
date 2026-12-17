@@ -31,16 +31,21 @@ const lh = (ar: number) => Math.min(58, Math.round(40 / Math.sqrt(ar) * 1.6));
   <main id="main" class="lp-main la">
     <header class="lp-head">
       <div class="lp-rule"><i class="s"></i><span>[03] ABOUT</span><i class="g"></i><span>BOZEMAN, MT</span><i class="e"></i></div>
-      <h1 class="lp-title lp-title--md">A multidisciplinary VFX studio in Bozeman, Montana. We elevate stories and build brands through our services, systems, and collaboration.<span class="lp-cur" aria-hidden="true"></span></h1>
+      <h1 class="lp-title lp-title--md">A multidisciplinary VFX studio in Bozeman, Montana. We elevate stories and build brands through our services, systems, and collaboration.</h1>
     </header>
 
-    <section class="lp-sec la-def" aria-label="Definition">
-      <div class="lp-rule"><i class="s"></i><span>DEFINITION</span><i class="g"></i></div>
-      <dl class="la-dl">
-        <dt><span class="la-word">stock·yard</span><span class="la-ph">/ˈstɑːkˌjɑrd/</span><span class="lp-micro">noun.</span></dt>
-        <dd><span class="lp-n">[01]</span>A place where goods, resources, or livestock are gathered, organized, and prepared.</dd>
-        <dd><span class="lp-n">[02]</span>A studio where CGI, VFX, and animations are designed, created, and rendered.</dd>
-      </dl>
+    <!-- stock·yard definition: four treatments for review, &def=0..3 (0 = the current lined layout) -->
+    <section class="lp-sec la-def" aria-labelledby="la-def-h" data-dv="0">
+      <div class="la-defin">
+        <div class="la-def__head">
+          <img src="/images/SY_secondary_logo.svg" alt="Stockyard" class="la-def__logo" width="697" height="264" />
+          <p class="la-def__word" id="la-def-h"><span>stock·yard</span> <span class="la-ph">/ˈstɑːkˌjɑrd/</span> <span class="la-noun">noun.</span></p>
+        </div>
+        <ol class="la-def__senses">
+          <li class="la-sense la-sense--1"><span class="la-sense__n">01</span><p>A place where goods, resources, or livestock are gathered, organized, and prepared.</p></li>
+          <li class="la-sense la-sense--2"><span class="la-sense__n">02</span><p>A studio where CGI, VFX, and animations are designed, created, and rendered.</p></li>
+        </ol>
+      </div>
     </section>
 
     <section class="lp-sec la-svc" aria-labelledby="la-svc-h">
@@ -100,6 +105,8 @@ const lh = (ar: number) => Math.min(58, Math.round(40 / Math.sqrt(ar) * 1.6));
 </Base>
 
 <script>
+  const initDef = () => { const d = document.querySelector<HTMLElement>('.la-def'); if (d) d.dataset.dv = (location.search.match(/def=(\d)/) || [])[1] || '0'; };
+  document.addEventListener('astro:page-load', initDef); initDef();
   const init = () => {
     const sec = document.querySelector<HTMLElement>('.la-teamsec');
     if (!sec || sec.dataset.ready) return; sec.dataset.ready = '1';
@@ -135,12 +142,47 @@ const lh = (ar: number) => Math.min(58, Math.round(40 / Math.sqrt(ar) * 1.6));
 </script>
 
 <style is:global>
-  .la-dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--sy-space-3) var(--sy-space-7); align-items: start; }
-  .la-dl dt { grid-row: span 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sy-space-2) var(--sy-space-4); }
-  .la-word { font-size: var(--sy-fs-h2); letter-spacing: -.01em; }
-  .la-ph { font-size: var(--sy-fs-lead); color: rgba(255,255,255,.7); }
-  .la-dl dd { margin: 0; display: grid; grid-template-columns: 3.4em 1fr; align-items: baseline; padding: var(--sy-space-4) 0; border-bottom: 1px solid var(--sy-line-soft); font-size: var(--sy-fs-lead); line-height: 1.35; }
-  .la-dl dd:first-of-type { border-top: 1px solid var(--sy-line-soft); }
+  /* definition, shared */
+  .la-def { overflow-x: clip; }
+  .la-defin { position: relative; }
+  .la-def__logo { display: block; width: min(320px, 60vw); height: auto; }
+  .la-def__word { margin: var(--sy-space-5) 0 0; font-size: var(--sy-fs-h2); letter-spacing: -.01em; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sy-space-2) var(--sy-space-4); }
+  .la-ph { font-size: var(--sy-fs-lead); opacity: .7; }
+  .la-noun { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); text-transform: uppercase; opacity: .6; }
+  .la-def__senses { list-style: none; margin: 0; padding: 0; }
+  .la-sense p { margin: 0; font-size: var(--sy-fs-lead); line-height: 1.35; }
+  .la-sense__n { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); opacity: .6; }
+
+  /* 0: the current lined layout */
+  [data-dv='0'] .la-defin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--sy-space-7); align-items: start; }
+  [data-dv='0'] .la-sense { display: grid; grid-template-columns: 3.4em 1fr; align-items: baseline; padding: var(--sy-space-4) 0; border-bottom: 1px solid var(--sy-line-soft); }
+  [data-dv='0'] .la-sense:first-child { border-top: 1px solid var(--sy-line-soft); }
+
+  /* 1: dictionary card, a warm paper panel with black type (breaks up the dark page) */
+  [data-dv='1'] .la-defin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--sy-space-8); align-items: end; padding: clamp(2rem, 5vw, 5rem); background: #ece6da; color: #111; }
+  [data-dv='1'] .la-def__logo { filter: invert(1); }
+  [data-dv='1'] .la-def__senses { display: grid; gap: var(--sy-space-6); }
+  [data-dv='1'] .la-sense { display: grid; grid-template-columns: 3em 1fr; align-items: baseline; }
+  [data-dv='1'] .la-sense__n { color: #b4581d; opacity: 1; }
+
+  /* 2: two senses as two colour fields: warm (the yard) and cool (the studio) */
+  [data-dv='2'] .la-def__head { margin-bottom: var(--sy-space-6); }
+  [data-dv='2'] .la-def__senses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+  [data-dv='2'] .la-sense { position: relative; min-height: clamp(260px, 26vw, 420px); padding: clamp(1.5rem, 3vw, 3rem); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+  [data-dv='2'] .la-sense--1 { background: radial-gradient(120% 90% at 15% 100%, #ff9d00 0%, #b8461a 45%, #2a0d05 100%); }
+  [data-dv='2'] .la-sense--2 { background: radial-gradient(120% 90% at 85% 100%, #3fc8ff 0%, #1d3f9a 45%, #050a1f 100%); }
+  [data-dv='2'] .la-sense__n { font-size: clamp(4rem, 2rem + 6vw, 8rem); line-height: .8; letter-spacing: -.04em; opacity: .9; }
+  [data-dv='2'] .la-sense p { font-size: var(--sy-fs-h3); line-height: 1.15; max-width: 22ch; }
+
+  /* 3: centred, open, one warm glow behind the logo; no rules */
+  [data-dv='3'] .la-defin { text-align: center; padding: var(--sy-space-8) 0; isolation: isolate; }
+  [data-dv='3'] .la-defin::before { content: ''; position: absolute; left: 50%; top: 40%; width: min(900px, 120vw); aspect-ratio: 1.6; translate: -50% -50%; z-index: -1; background: radial-gradient(closest-side, rgba(255,157,0,.28), rgba(255,80,80,.10) 55%, transparent); filter: blur(10px); }
+  [data-dv='3'] .la-def__logo { margin: 0 auto; width: min(420px, 70vw); }
+  [data-dv='3'] .la-def__word { justify-content: center; }
+  [data-dv='3'] .la-ph { color: #ffb347; opacity: 1; }
+  [data-dv='3'] .la-def__senses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sy-space-7); max-width: 60rem; margin: var(--sy-space-7) auto 0; text-align: left; }
+  [data-dv='3'] .la-sense { display: grid; gap: var(--sy-space-3); }
+  [data-dv='3'] .la-sense--1 .la-sense__n { color: #ff9d00; opacity: 1; } [data-dv='3'] .la-sense--2 .la-sense__n { color: #3fc8ff; opacity: 1; }
 
   .la-svc .st { margin-bottom: var(--sy-space-8); }
   .la-svc-row { grid-template-columns: 3.4em minmax(0, 1fr) minmax(0, 1.4fr); align-items: baseline; padding-block: var(--sy-space-4); }
@@ -187,7 +229,7 @@ const lh = (ar: number) => Math.min(58, Math.round(40 / Math.sqrt(ar) * 1.6));
   @media (max-width: 991px) { .la-brands { --s: .8; } .la-team { grid-template-columns: repeat(2, minmax(0, 1fr)); } .la-brands { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 767px) {
     .la-th2 { grid-template-columns: 1fr; }
-    .la-dl { grid-template-columns: 1fr; } .la-dl dt { grid-row: auto; margin-bottom: var(--sy-space-3); }
+    [data-dv] .la-defin, [data-dv] .la-def__senses { grid-template-columns: 1fr !important; } [data-dv='1'] .la-defin { gap: var(--sy-space-6); padding: var(--sy-space-6) var(--sy-space-5); }
     .la-svc-row { grid-template-columns: 2.6em 1fr; } .la-svc-d { grid-column: 2; }
     .la-team { grid-template-columns: 1fr; gap: var(--sy-space-3); }
     .la-brands li { padding: var(--sy-space-3); } .la-brands { --s: .62; }

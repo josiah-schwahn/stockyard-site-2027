@@ -19,17 +19,7 @@ const recent = all.filter((p) => (p.data.year ?? 0) >= 2025);
 const feature = [...recent, ...all.filter((p) => !recent.includes(p))].slice(0, 10);
 const index = [...all].sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0));
 const pad = (n: number) => String(n).padStart(2, '0');
-// Services: titles from Josiah (2026-12-17); subtext is the old site's copy as placeholder until he sends new text.
-const services = [
-  { t: 'Creative & Development', d: 'Creative direction, concept development, visual systems design, previsualization and planning, technical creative strategy.' },
-  { t: 'Visual Effects', d: 'On-set VFX supervision, compositing, motion tracking, matte and roto.' },
-  { t: 'CG & 3D Production', d: '3D modeling, texturing and shading, simulations, environments, lighting, rendering.' },
-  { t: 'Animation', d: '2D and 3D animation, logo animation.' },
-  { t: 'Motion Design', d: 'Motion graphics, infographics and data visualization, UI interfaces.' },
-  { t: 'Post-Production', d: 'Editing, color, sound.' },
-  { t: 'Graphic Design', d: 'Creative decks, digital and web design, brand guidelines, iconography and symbol design.' },
-  { t: 'Clean-Up', d: 'Keying, roto and matte, plate integration, sky replacements, removals.' },
-];
+import { SERVICES as services } from '../../lib/services';
 const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / ');
 ---
 <Base title="Home prototype" noindex chrome={false} bodyClass="h-body">
