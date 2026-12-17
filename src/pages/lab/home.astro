@@ -146,23 +146,22 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
       const cv = document.querySelector<HTMLCanvasElement>('.h-dots')!;
       const ctx = cv.getContext('2d')!;
       let W = 0, H = 0, dpr = 1, mx = -9999, my = -9999, raf = 0;
-      const GAP = 18;
+      // Same grid as the intro (spacing, hex offset, resting dot) so the loader hands off seamlessly.
       const draw = () => {
         raf = 0;
+        const GAP = W < 768 ? 7 : 9, rowH = GAP * 0.866, RM = GAP * .46 * .85, BASE = .1;
         ctx.clearRect(0, 0, W, H);
         ctx.fillStyle = '#fff';
-        const rowH = GAP * 0.866;
-        for (let r = 0, y = GAP / 2; y < H + GAP; r++, y += rowH) {
-          for (let x = (r % 2 ? GAP / 2 : 0); x < W + GAP; x += GAP) {
+        for (let r = 0, y = rowH / 2; y < H; r++, y += rowH) {
+          for (let x = (r % 2 ? GAP / 2 : GAP / 4); x < W; x += GAP) {
             const e = Math.abs(x / W - 0.5) * 2;               // 0 centre, 1 edge
-            const edge = Math.max(0, (e - 0.55) / 0.45);         // only the outer bands
+            const edge = Math.max(0, (e - 0.6) / 0.4);           // only the outer bands
             const wob = 0.6 + 0.4 * Math.sin(x * 0.021 + y * 0.013) * Math.cos(y * 0.017);
             const d = Math.hypot(x - mx, y - my);
-            const near = d < 160 ? (1 - d / 160) : 0;
-            const rad = 0.55 + edge * edge * 2.6 * wob + near * 1.6;
-            const a = 0.10 + edge * 0.35 + near * 0.35;
-            ctx.globalAlpha = Math.min(a, 0.7);
-            ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.283); ctx.fill();
+            const near = d < 140 ? (1 - d / 140) : 0;
+            const sz = BASE + edge * edge * .55 * wob + near * .45;  // fraction of a full intro dot
+            ctx.globalAlpha = Math.min(.18 + sz * 1.1, .8);
+            ctx.beginPath(); ctx.arc(x, y, RM * sz, 0, 6.283); ctx.fill();
           }
         }
         ctx.globalAlpha = 1;
