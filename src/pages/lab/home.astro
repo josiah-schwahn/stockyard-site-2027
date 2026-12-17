@@ -25,7 +25,8 @@ const services = [
   { t: 'Animation', d: '2D and 3D animation, logo animation.' },
   { t: 'Motion Design', d: 'Motion graphics, infographics and data visualization, UI interfaces.' },
   { t: 'Post-Production', d: 'Editing, color, sound.' },
-  { t: 'Graphic Design & Clean-Up', d: 'Creative decks, digital and web design, brand guidelines, iconography. Keying, plate integration, sky replacements, removals.' },
+  { t: 'Graphic Design', d: 'Creative decks, digital and web design, brand guidelines, iconography and symbol design.' },
+  { t: 'Clean-Up', d: 'Keying, roto and matte, plate integration, sky replacements, removals.' },
 ];
 const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / ');
 ---
@@ -150,7 +151,6 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
     <!-- 5. Studio line -->
     <section class="h-about">
       <p class="h-about__text" data-reveal>Stockyard is a boutique visual effects studio in Bozeman, Montana. We build CG, VFX and animation for brands and agencies that want every frame to hold up.</p>
-      <div class="h-about__meta" data-reveal style="--i:1"><span>VFX + COMPOSITING</span><span>CG / 3D PRODUCT</span><span>ANIMATION + MOTION</span><span>ON-SET SUPERVISION</span></div>
 
       <!-- services: three layouts for review, &svc=1..3 (default 1) -->
       <div class="sv sv--1" data-sv="1" aria-label="Services">
@@ -166,7 +166,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
         </div></div>
       </div>
 
-      <div class="sv sv--2" data-sv="2" aria-label="Services">
+      <div class="sv sv--2" data-sv="2" data-ticker aria-label="Services">
         <div class="sv-track-wrap"><div class="sv-track">
           {[0, 1].map((k) => services.map((x, i) => (
             <span class="sv2-item" data-i={i} aria-hidden={k === 1 ? 'true' : undefined}><span class="sv-n">{pad(i + 1)}</span>{x.t}<i class="sv2-dot" aria-hidden="true"></i></span>
@@ -188,6 +188,48 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
           <span class="sv3-count"><b>01</b> / {pad(services.length)}</span>
           <p class="sv3-d">{services[0].d}</p>
           <span class="sv3-prog"><i></i></span>
+        </div>
+        <ul class="sr-only">{services.map((x) => <li>{x.t}: {x.d}</li>)}</ul>
+      </div>
+
+      <!-- layout 2 iterations -->
+      <div class="sv sv--2 sv--4" data-sv="4" data-ticker aria-label="Services">
+        <div class="sv-track-wrap"><div class="sv-track">
+          {[0, 1].map((k) => services.map((x, i) => (
+            <span class="sv2-item" data-i={i} aria-hidden={k === 1 ? 'true' : undefined}><span class="sv-n">{pad(i + 1)}</span>{x.t}<i class="sv2-dot" aria-hidden="true"></i></span>
+          )))}
+        </div><span class="sv2-mark" aria-hidden="true"></span></div>
+        <div class="sv4-detail">
+          <span class="sv2-rule"><i class="s"></i><span>SERVICE</span><i></i></span>
+          <span class="sv4-num"><b class="sv2-num">01</b><span>/ {pad(services.length)}</span></span>
+          <p class="sv2-d">{services[0].d}</p>
+          <span class="sv2-rule sv2-rule--b"><i></i><span class="sv4-title">{services[0].t}</span><i class="e"></i></span>
+        </div>
+        <ul class="sr-only">{services.map((x) => <li>{x.t}: {x.d}</li>)}</ul>
+      </div>
+
+      <div class="sv sv--2 sv--5" data-sv="5" data-ticker aria-label="Services">
+        <div class="sv-track-wrap"><div class="sv-track">
+          {[0, 1].map((k) => services.map((x, i) => (
+            <span class="sv2-item" data-i={i} aria-hidden={k === 1 ? 'true' : undefined}><span class="sv-n">{pad(i + 1)}</span>{x.t}<i class="sv2-dot" aria-hidden="true"></i></span>
+          )))}
+        </div><span class="sv2-mark" aria-hidden="true"></span></div>
+        <div class="sv5-sub" aria-hidden="true"><div class="sv5-track">
+          {[0, 1].map(() => services.map((x, i) => x.d.replace(/\.$/, '').split(/, | and /).map((w) => <span class="sv5-w" data-i={i}>{w}</span>)))}
+        </div></div>
+        <ul class="sr-only">{services.map((x) => <li>{x.t}: {x.d}</li>)}</ul>
+      </div>
+
+      <div class="sv sv--2 sv--6" data-sv="6" aria-label="Services">
+        <div class="sv-track-wrap"><div class="sv-track sv6-track">
+          {[0, 1, 2].map((k) => services.map((x, i) => (
+            <span class="sv2-item" data-i={i} aria-hidden={k !== 1 ? 'true' : undefined}><span class="sv-n">{pad(i + 1)}</span>{x.t}<i class="sv2-dot" aria-hidden="true"></i></span>
+          )))}
+        </div><span class="sv2-mark" aria-hidden="true"></span></div>
+        <div class="sv2-detail">
+          <span class="sv2-rule"><i></i><span class="sv2-num">01</span><i></i></span>
+          <p class="sv2-d sv6-d"><span class="sv6-txt"></span><span class="sv6-cur"></span></p>
+          <span class="sv2-rule sv2-rule--b"><i></i><span>{pad(services.length)} SERVICES</span><i class="e"></i></span>
         </div>
         <ul class="sr-only">{services.map((x) => <li>{x.t}: {x.d}</li>)}</ul>
       </div>
@@ -348,21 +390,50 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
 
 
       /* ---------- services carousel variations ---------- */
-      const svq = (location.search.match(/svc=(\d)/) || [])[1] || '1';
+      const svq = (location.search.match(/svc=(\d)/) || [])[1] || '2';
       const SV = (window as any).__SV_DATA as { t: string; d: string }[];
       document.querySelectorAll<HTMLElement>('.sv').forEach((el) => el.classList.toggle('is-active', el.dataset.sv === svq));
-      const sv2 = document.querySelector<HTMLElement>('.sv--2.is-active');
+      const sv2 = document.querySelector<HTMLElement>('[data-ticker].is-active');
       if (sv2) {
         const items = [...sv2.querySelectorAll<HTMLElement>('.sv2-item')], mark = sv2.querySelector<HTMLElement>('.sv2-mark')!;
-        const num = sv2.querySelector('.sv2-num')!, d = sv2.querySelector<HTMLElement>('.sv2-d')!; let cur = -1;
+        const num = sv2.querySelector('.sv2-num'), d = sv2.querySelector<HTMLElement>('.sv2-d'), ttl = sv2.querySelector('.sv4-title');
+        const words = [...sv2.querySelectorAll<HTMLElement>('.sv5-w')]; let cur = -1;
         const tick = () => {
           const mx = mark.getBoundingClientRect().left; let best = 0, bd = 1e9;
           items.forEach((it, k) => { const r = it.getBoundingClientRect(); const dd = Math.abs(r.left + r.width / 2 - mx); if (dd < bd) { bd = dd; best = k; } });
           const i = Number(items[best].dataset.i);
           items.forEach((it, k) => it.classList.toggle('is-on', k === best));
-          if (i !== cur) { cur = i; d.classList.remove('is-in'); void d.offsetWidth; d.textContent = SV[i].d; num.textContent = String(i + 1).padStart(2, '0'); d.classList.add('is-in'); }
+          if (i !== cur) {
+            cur = i;
+            if (d) { d.classList.remove('is-in'); void d.offsetWidth; d.textContent = SV[i].d; d.classList.add('is-in'); }
+            if (num) num.textContent = String(i + 1).padStart(2, '0');
+            if (ttl) ttl.textContent = SV[i].t.toUpperCase();
+            words.forEach((w) => w.classList.toggle('is-on', Number(w.dataset.i) === i));
+          }
         };
         setInterval(tick, 120); tick();
+      }
+      // layout 6: the ticker steps, holds each service on the marker, and types its subtext
+      const sv6 = document.querySelector<HTMLElement>('.sv--6.is-active');
+      if (sv6) {
+        const tr = sv6.querySelector<HTMLElement>('.sv6-track')!, its = [...tr.querySelectorAll<HTMLElement>('.sv2-item')], mark = sv6.querySelector<HTMLElement>('.sv2-mark')!;
+        const out = sv6.querySelector<HTMLElement>('.sv6-txt')!, num = sv6.querySelector('.sv2-num')!, N = SV.length; let k = N, typing = 0;
+        const centre = (idx: number, anim: boolean) => {
+          const it = its[idx], wrap = tr.parentElement!.getBoundingClientRect(), m = mark.getBoundingClientRect().left - wrap.left;
+          const x = it.offsetLeft + it.offsetWidth / 2 - m;
+          tr.style.transition = anim ? 'transform .9s cubic-bezier(.65,0,.35,1)' : 'none'; tr.style.transform = `translateX(${-x}px)`;
+          its.forEach((e, j) => e.classList.toggle('is-on', j === idx));
+          const i = idx % N; num.textContent = String(i + 1).padStart(2, '0');
+          clearTimeout(typing); const str = SV[i].d; let c = 0; out.textContent = '';
+          const step = () => { c += 1 + Math.floor(Math.random() * 2); out.textContent = str.slice(0, c); if (c < str.length) typing = window.setTimeout(step, 18 + Math.random() * 30); };
+          typing = window.setTimeout(step, anim ? 700 : 0);
+        };
+        requestAnimationFrame(() => centre(k, false));
+        if (!reduce) setInterval(() => {
+          k++; centre(k, true);
+          if (k >= 2 * N) setTimeout(() => { k -= N; centre(k, false); clearTimeout(typing); out.textContent = SV[k % N].d; }, 950);
+        }, 3200);
+        addEventListener('resize', () => centre(k, false));
       }
       const sv3 = document.querySelector<HTMLElement>('.sv--3.is-active');
       if (sv3) {
@@ -1137,4 +1208,22 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
     .sv3-drum { height: calc(var(--sy-fs-h3) * 4); }
   }
   @media (prefers-reduced-motion: reduce) { .sv-track { animation: none; flex-wrap: wrap; width: auto; } .sv-track > [aria-hidden='true'] { display: none; } }
+
+  /* layout 2 iterations */
+  .sv--4 .sv4-detail { position: relative; display: grid; grid-template-columns: auto 1fr; gap: var(--sy-space-7); align-items: center; max-width: 48rem; margin: var(--sy-space-6) auto 0; padding: var(--sy-space-6) var(--sy-space-4); }
+  .sv2-rule i.s { flex: 0 0 10px; }
+  .sv4-num { display: flex; align-items: baseline; gap: 6px; }
+  .sv4-num b { font-weight: 400; font-size: var(--sy-fs-h1); line-height: 1; }
+  .sv4-num span { font-size: .5625rem; letter-spacing: .14em; color: var(--sy-text-dim); }
+  .sv--4 .sv2-d { min-height: 0; text-align: left; }
+  .sv4-title { color: #fff; }
+  .sv5-sub { position: relative; overflow: hidden; margin: var(--sy-space-3) calc(var(--sy-gutter) * -1) 0; padding: var(--sy-space-3) 0; border-top: 1px solid var(--sy-line-soft); border-bottom: 1px solid var(--sy-line-soft); -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .sv5-track { display: flex; width: max-content; animation: sv-run-r 90s linear infinite; }
+  @keyframes sv-run-r { from { transform: translateX(-50%); } to { transform: none; } }
+  .sv5-w { font-size: .625rem; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: rgba(255,255,255,.3); padding: 0 var(--sy-space-4); border-right: 1px solid var(--sy-line-soft); transition: color .3s; }
+  .sv5-w.is-on { color: #fff; }
+  .sv6-track { animation: none; will-change: transform; }
+  .sv6-d { text-align: left; }
+  .sv6-cur { display: inline-block; width: .55em; height: 1em; margin-left: .15em; vertical-align: -.15em; background: #fff; animation: h-blink 1.06s steps(1) infinite; }
+  @media (max-width: 767px) { .sv--4 .sv4-detail { grid-template-columns: 1fr; gap: var(--sy-space-3); } .sv2-item { font-size: var(--sy-fs-h3); } }
 </style>
