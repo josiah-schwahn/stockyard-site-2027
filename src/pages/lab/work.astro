@@ -7,6 +7,7 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import SyButton from '../../components/SyButton.astro';
 import LabFooter from '../../components/lab/LabFooter.astro';
 import DotGrid from '../../components/lab/DotGrid.astro';
+import Grain from '../../components/lab/Grain.astro';
 import { Image } from 'astro:assets';
 import { getProjects } from '../../lib/projects';
 import { DISCIPLINE_LABELS } from '../../lib/site';
@@ -81,6 +82,7 @@ const tags = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x);
     <div class="lp-end"><SyButton label="Start a project" num="04" href="/lab/contact/" /></div>
   </main>
   <LabFooter lab />
+  <Grain />
 </Base>
 
 <script>

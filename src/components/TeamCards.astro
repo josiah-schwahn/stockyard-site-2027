@@ -15,7 +15,7 @@ const { class: cls = 'mp_grid_container' } = Astro.props;
         <p class:list={['mp_text', { is_ruel: m.role.length > 20 }]}>{m.role.toUpperCase()}</p>
         {m.page ? <a href={m.page} class="w-inline-block"><h3 class="mp_name is_clickable">{m.name}</h3></a> : <h3 class="mp_name">{m.name}</h3>}
         {m.phone && <a class="mp_phone" href={`tel:+1${m.phone.replace(/\D/g, '')}`}>{m.phone}</a>}
-        <a href={`mailto:${m.email}?subject=Howdy!`} class="mp_email_link w-inline-block"><span class="mp_email">{m.email}</span></a>
+        {m.email && <a href={`mailto:${m.email}?subject=Howdy!`} class="mp_email_link w-inline-block"><span class="mp_email">{m.email}</span></a>}
       </div>
     </li>
   ))}

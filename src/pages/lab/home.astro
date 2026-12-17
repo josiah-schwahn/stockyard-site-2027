@@ -4,6 +4,7 @@
 import Base from '../../layouts/Base.astro';
 import Arrows from '../../components/Arrows.astro';
 import SyButton from '../../components/SyButton.astro';
+import Grain from '../../components/lab/Grain.astro';
 import { Image } from 'astro:assets';
 import { getProjects } from '../../lib/projects';
 import { DISCIPLINE_LABELS, SITE } from '../../lib/site';
@@ -371,6 +372,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
     </div>
   </footer>
 
+  <Grain />
   <script>
     const run = () => {
       const body = document.body;

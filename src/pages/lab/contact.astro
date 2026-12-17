@@ -1,11 +1,12 @@
 ---
-// Contact page rebuild (not linked, noindex). Big studio email, inquiry rows, managing partners,
+// Contact page rebuild (not linked, noindex). Big studio email, inquiry rows, team contacts,
 // studio location with live Bozeman time, socials. Same rows and hovers as the footer index.
 import Base from '../../layouts/Base.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SyButton from '../../components/SyButton.astro';
 import LabFooter from '../../components/lab/LabFooter.astro';
 import DotGrid from '../../components/lab/DotGrid.astro';
+import Grain from '../../components/lab/Grain.astro';
 import { SITE } from '../../lib/site';
 import { TEAM } from '../../lib/team';
 import '../../styles/lab-pages.css';
@@ -16,7 +17,7 @@ const inquiries = [
   { l: 'General inquiries', h: mail('General inquiry') },
   { l: 'Work / internships', h: mail('Work / Internships') },
 ];
-const partners = TEAM.filter((m) => m.role === 'Managing Partner');
+const partners = TEAM;
 ---
 <Base title="Contact prototype" noindex chrome={false} bodyClass="lp-body">
   <SiteHeader lab />
@@ -48,13 +49,13 @@ const partners = TEAM.filter((m) => m.role === 'Managing Partner');
     </section>
 
     <section class="lp-sec" aria-labelledby="lc-mp-h">
-      <div class="lp-rule"><i class="s"></i><span id="lc-mp-h">MANAGING PARTNERS</span><i class="g"></i><span>{pad(partners.length)}</span><i class="e"></i></div>
+      <div class="lp-rule"><i class="s"></i><span id="lc-mp-h">TEAM</span><i class="g"></i><span>{pad(partners.length)}</span><i class="e"></i></div>
       <ul class="lp-table">
         {partners.map((m, i) => (
           <li class="lp-tr lc-mp">
             <span class="lp-n">{pad(i + 1)}</span>
-            <span class="lc-mp__name">{m.name}</span>
-            <a class="lc-link" href={`mailto:${m.email}?subject=Howdy!`}>{m.email}</a>
+            <span class="lc-mp__name"><i class="lc-dot" style={`--a:${m.accent ?? '#fff'}`} aria-hidden="true"></i>{m.name}<span class="lp-micro lc-role">{m.role}</span></span>
+            {m.email ? <a class="lc-link" href={`mailto:${m.email}?subject=Howdy!`}>{m.email}</a> : <span></span>}
             {m.phone ? <a class="lc-link" href={`tel:+1${m.phone.replace(/\D/g, '')}`}>{m.phone}</a> : <span></span>}
           </li>
         ))}
@@ -64,6 +65,7 @@ const partners = TEAM.filter((m) => m.role === 'Managing Partner');
     <div class="lp-end"><SyButton label="See the work" num="02" href="/lab/work/" /></div>
   </main>
   <LabFooter lab />
+  <Grain />
 </Base>
 
 <script>
@@ -85,7 +87,9 @@ const partners = TEAM.filter((m) => m.role === 'Managing Partner');
   .lc-l { font-size: var(--sy-fs-body); }
   .lc-r { white-space: nowrap; }
   .lc-mp { grid-template-columns: 3.4em minmax(0, 1fr) minmax(0, 1fr) 9rem; min-height: 56px; }
-  .lc-mp__name { font-size: var(--sy-fs-lead); }
+  .lc-mp__name { font-size: var(--sy-fs-lead); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--sy-space-4); }
+  .lc-role { flex-basis: 100%; padding-left: calc(6px + var(--sy-space-3)); }
+  .lc-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a); margin-right: calc(var(--sy-space-3) - var(--sy-space-4)); align-self: center; }
   .lc-link { color: rgba(255,255,255,.62); text-decoration: none; font-size: var(--sy-fs-small); width: fit-content; overflow-wrap: anywhere; background: linear-gradient(#fff, #fff) 0 100% / 0 1px no-repeat; transition: background-size .3s steps(6), color .15s; }
   .lc-link:is(:hover, :focus-visible) { color: #fff; background-size: 100% 1px; }
   @media (max-width: 991px) { .lc-grid { grid-template-columns: 1fr; } }
