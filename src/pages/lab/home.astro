@@ -702,7 +702,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
         const t0 = performance.now();
         typeIntro(spanOf(0) * .4, spanOf(0) + steps[0][2] + 150, Math.max(A.h, B.h));
         // optional "rendering" bar under the logo (&bar=1..3); off by default, does not touch intro timing
-        const barV = (location.search.match(/bar=(\d)/) || [])[1];
+        const barQ = (location.search.match(/bar=(\d)/) || [])[1]; const barV = barQ === '0' ? '' : (barQ || '3'); // default: bar 3 with frames (Josiah 2026-12-17)
         const rbar = loader.querySelector<HTMLElement>('.h-rbar')!;
         const preExit = total - spanOf(steps.length - 1) - steps[steps.length - 1][2];
         let barSet: ((p: number) => void) | null = null;
@@ -719,9 +719,9 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
           barSet = (p: number) => {
             fill.style.transform = `scaleX(${p})`;
             const on = Math.floor(p * NC + 1e-6); cells.forEach((c, k) => c.classList.toggle('on', k < on));
-            if (barV === '2') r.textContent = `FR ${String(Math.round(p * FR)).padStart(4, '0')} / ${String(FR).padStart(4, '0')}`;
+            if (barV === '2' || barV === '3') r.textContent = `FR ${String(Math.round(p * FR)).padStart(4, '0')} / ${String(FR).padStart(4, '0')}`;
             else r.textContent = `${String(Math.round(p * 100)).padStart(3, '0')}%`;
-            if (p >= 1) l.textContent = barV === '2' ? 'RENDER COMPLETE' : 'RENDERED';
+            if (p >= 1) l.textContent = barV === '1' ? 'RENDERED' : 'RENDER COMPLETE';
           };
           barSet(0);
         }
