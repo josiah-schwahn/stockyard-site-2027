@@ -1,0 +1,53 @@
+---
+// Project card in the button system: image, then a caption with the number set in the top rule and the
+// discipline tags in the bottom rule. Dim at rest; on hover the image wakes up, the rules turn white and the
+// locked block flicker (blockfx "sy") fills behind the caption. Links to the lab project page for review.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { DISCIPLINE_LABELS } from '../../lib/site';
+interface Props { project: CollectionEntry<'projects'>; num: string; eager?: boolean; sizes?: string }
+const { project: p, num, eager = false, sizes = '(max-width: 767px) 100vw, 50vw' } = Astro.props;
+const tags = p.data.disciplines.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' · ');
+---
+<a href={`/lab/work/${p.id}/`} class="lw-card" data-blockfx="sy">
+  <span class="lw-media">
+    {p.data.thumbnail
+      ? <Image src={p.data.thumbnail} alt={p.data.thumbnailAlt || ''} widths={[640, 960, 1400]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} />
+      : p.data.legacyThumbnailUrl ? <img src={p.data.legacyThumbnailUrl} alt={p.data.thumbnailAlt || ''} loading="lazy" /> : <span class="lw-noimg" aria-hidden="true"></span>}
+  </span>
+  <span class="lw-cap">
+    <span class="syb__rule syb__rule--top" aria-hidden="true"><i class="syb__s"></i><span class="syb__mt">{num}</span><i class="syb__g"></i></span>
+    <span class="lw-name"><span class="lw-brand">{p.data.brand}</span><span class="lw-title">{p.data.title}</span></span>
+    <span class="lw-arrow" aria-hidden="true">↗</span>
+    <span class="syb__rule syb__rule--bot"><i class="syb__g"></i><span class="syb__mt">{tags}</span><i class="syb__e"></i></span>
+  </span>
+</a>
+<script>
+  import { initBlockFx } from '../../scripts/blockfx';
+  document.addEventListener('astro:page-load', () => initBlockFx()); initBlockFx();
+</script>
+<style is:global>
+  /* rule styles shared with SyButton, repeated so the card works on pages without a button */
+  .lw-card .syb__rule { position: absolute; left: 0; right: 0; height: 0; display: flex; align-items: center; gap: 6px; pointer-events: none; }
+  .lw-card .syb__rule--top { top: 0; } .lw-card .syb__rule--bot { bottom: 0; }
+  .lw-card .syb__rule i { display: block; height: 1px; background: var(--soft); transition: background-color .25s ease-out; }
+  .lw-card .syb__s { width: 10px; } .lw-card .syb__e { width: 34px; } .lw-card .syb__g { flex: 1; }
+  .lw-card .syb__mt { font-size: .5625rem; letter-spacing: .14em; line-height: 1; white-space: nowrap; text-transform: uppercase; }
+  /* card: image, then a SyButton-style caption (number in the top rule, tags in the bottom rule) */
+  .lw-card { --soft: rgba(255,255,255,.22); position: relative; isolation: isolate; display: grid; gap: 6px; color: #fff; text-decoration: none; }
+  .lw-card .blockfx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  .lw-media { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #070707; }
+  .lw-media img { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(.78) saturate(.9); transform: scale(1.001); transition: filter .6s var(--sy-ease), transform 1.1s var(--sy-ease); }
+  .lw-noimg { position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.18) 1px, transparent 1.4px) 0 0 / 9px 9px; }
+  .lw-cap { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--sy-space-5); min-height: 4.25rem; margin: 6px 0; padding: 0 var(--sy-space-3) 0 var(--sy-space-4); opacity: .62; transition: opacity .25s ease-out; }
+  .lw-name { display: grid; gap: 4px; min-width: 0; }
+  .lw-brand { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); text-transform: uppercase; }
+  .lw-title { font-size: var(--sy-fs-body); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lw-arrow { font-size: .8rem; opacity: .8; transition: transform .25s var(--sy-ease); }
+  .lw-card:is(:hover, :focus-visible) { --soft: #fff; }
+  .lw-card:is(:hover, :focus-visible) .lw-media img { filter: none; transform: scale(1.03); }
+  .lw-card:is(:hover, :focus-visible) .lw-cap { opacity: 1; }
+  .lw-card:is(:hover, :focus-visible) .lw-arrow { transform: translate(2px, -2px); }
+  .lw-card:focus-visible { outline: 1px solid #fff; outline-offset: 6px; }
+  @media (prefers-reduced-motion: reduce) { .lw-media img, .lw-cap, .lw-arrow { transition: none; } }
+</style>

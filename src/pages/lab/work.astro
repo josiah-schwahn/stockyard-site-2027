@@ -9,6 +9,7 @@ import LabFooter from '../../components/lab/LabFooter.astro';
 import DotGrid from '../../components/lab/DotGrid.astro';
 import Grain from '../../components/lab/Grain.astro';
 import { Image } from 'astro:assets';
+import WorkCard from '../../components/lab/WorkCard.astro';
 import { getProjects } from '../../lib/projects';
 import { DISCIPLINE_LABELS } from '../../lib/site';
 import '../../styles/lab-pages.css';
@@ -47,19 +48,7 @@ const tags = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x);
       <ol class="lw-grid" data-lw-grid>
         {projects.map((p, i) => (
           <li data-d={p.data.disciplines.join(' ')} style={`--k:${i}`}>
-            <a href={`/work/${p.id}/`} class="lw-card" data-blockfx="sy">
-              <span class="lw-media">
-                {p.data.thumbnail
-                  ? <Image src={p.data.thumbnail} alt={p.data.thumbnailAlt || ''} widths={[640, 960, 1400]} sizes="(max-width: 767px) 100vw, 50vw" loading={i < 4 ? 'eager' : 'lazy'} />
-                  : p.data.legacyThumbnailUrl ? <img src={p.data.legacyThumbnailUrl} alt={p.data.thumbnailAlt || ''} loading="lazy" /> : <span class="lw-noimg" aria-hidden="true"></span>}
-              </span>
-              <span class="lw-cap">
-                <span class="syb__rule syb__rule--top" aria-hidden="true"><i class="syb__s"></i><span class="syb__mt">{pad(i + 1)}</span><i class="syb__g"></i></span>
-                <span class="lw-name"><span class="lw-brand">{p.data.brand}</span><span class="lw-title">{p.data.title}</span></span>
-                <span class="lw-arrow" aria-hidden="true">↗</span>
-                <span class="syb__rule syb__rule--bot"><i class="syb__g"></i><span class="syb__mt">{tags(p.data.disciplines).join(' · ')}</span><i class="syb__e"></i></span>
-              </span>
-            </a>
+            <WorkCard project={p} num={pad(i + 1)} eager={i < 4} />
           </li>
         ))}
       </ol>
@@ -69,7 +58,7 @@ const tags = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x);
         <ol class="lp-table">
           {projects.map((p, i) => (
             <li data-d={p.data.disciplines.join(' ')} style={`--k:${i}`}>
-              <a href={`/work/${p.id}/`} class="lp-tr lw-row" data-i={i} data-blockfx="sy">
+              <a href={`/lab/work/${p.id}/`} class="lp-tr lw-row" data-i={i} data-blockfx="sy">
                 <span class="lp-n">{pad(i + 1)}</span><span class="lw-rb">{p.data.brand}</span><span class="lw-rt">{p.data.title}</span><span class="lp-micro lw-rd">{tags(p.data.disciplines).join(' · ')}</span><span class="lp-arrow" aria-hidden="true">↗</span>
               </a>
             </li>
@@ -151,23 +140,6 @@ const tags = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x);
   .is-in { animation: lw-in .55s var(--sy-ease) both; animation-delay: calc(min(var(--k), 10) * 45ms); }
   @keyframes lw-in { from { opacity: 0; transform: translateY(14px); } }
 
-  /* card: image, then a SyButton-style caption (number in the top rule, tags in the bottom rule) */
-  .lw-card { --soft: rgba(255,255,255,.22); position: relative; isolation: isolate; display: grid; gap: 6px; color: #fff; text-decoration: none; }
-  .lw-card .blockfx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-  .lw-media { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #070707; }
-  .lw-media img { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(.78) saturate(.9); transform: scale(1.001); transition: filter .6s var(--sy-ease), transform 1.1s var(--sy-ease); }
-  .lw-noimg { position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.18) 1px, transparent 1.4px) 0 0 / 9px 9px; }
-  .lw-cap { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--sy-space-5); min-height: 4.25rem; margin: 6px 0; padding: 0 var(--sy-space-3) 0 var(--sy-space-4); opacity: .62; transition: opacity .25s ease-out; }
-  .lw-name { display: grid; gap: 4px; min-width: 0; }
-  .lw-brand { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); text-transform: uppercase; }
-  .lw-title { font-size: var(--sy-fs-body); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lw-arrow { font-size: .8rem; opacity: .8; transition: transform .25s var(--sy-ease); }
-  .lw-card:is(:hover, :focus-visible) { --soft: #fff; }
-  .lw-card:is(:hover, :focus-visible) .lw-media img { filter: none; transform: scale(1.03); }
-  .lw-card:is(:hover, :focus-visible) .lw-cap { opacity: 1; }
-  .lw-card:is(:hover, :focus-visible) .lw-arrow { transform: translate(2px, -2px); }
-  .lw-card:focus-visible { outline: 1px solid #fff; outline-offset: 6px; }
-
   /* index view */
   .lw-row { grid-template-columns: 3rem 1.1fr 1.4fr 1fr 2rem; min-height: 64px; font-size: var(--sy-fs-body); }
   .lw-rb { text-transform: uppercase; letter-spacing: .02em; }
@@ -190,5 +162,5 @@ const tags = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x);
     .lw-row .lp-n { grid-area: n; } .lw-rb { grid-area: b; } .lw-rt { grid-area: t; font-size: var(--sy-fs-small); color: var(--sy-text-dim); } .lw-row .lp-arrow { grid-area: a; }
     .lw-peek { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) { .lw-media img, .lw-cap, .lw-arrow, .lw-f::before { transition: none; } .is-in { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .lw-f::before { transition: none; } .is-in { animation: none; } }
 </style>

@@ -1,0 +1,188 @@
+---
+// Project page rebuild (not linked, noindex): /lab/work/<project>. Header 4, dot grid, framed player with a
+// play button that loads the film in place, brand logo + title, description, credits table, discipline tags set
+// into the bottom rule (bottom right), stills, prev / next, more projects as cards, footer 5. No years.
+import Base from '../../../layouts/Base.astro';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import SyButton from '../../../components/SyButton.astro';
+import LabFooter from '../../../components/lab/LabFooter.astro';
+import DotGrid from '../../../components/lab/DotGrid.astro';
+import Grain from '../../../components/lab/Grain.astro';
+import WorkCard from '../../../components/lab/WorkCard.astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import { getProjects } from '../../../lib/projects';
+import { embedUrl } from '../../../lib/video';
+import { DISCIPLINE_LABELS } from '../../../lib/site';
+import '../../../styles/lab-pages.css';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: {
+      project, i, total: projects.length,
+      prev: projects[(i - 1 + projects.length) % projects.length],
+      next: projects[(i + 1) % projects.length],
+      more: [1, 2, 3].map((k) => ({ p: projects[(i + k) % projects.length], n: (i + k) % projects.length })).filter((m) => m.p.id !== project.id),
+    },
+  }));
+}
+const { project, i, total, prev, next, more } = Astro.props;
+const p = project.data;
+const { Content } = await render(project);
+const hasCaseStudy = Boolean(project.body && project.body.trim());
+const video = embedUrl(p.video);
+const pad = (n: number) => String(n).padStart(2, '0');
+const label = `${p.brand} – ${p.title}`;
+const tags = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x);
+const dur = p.video.durationSeconds ? `${pad(Math.floor(p.video.durationSeconds / 60))}:${pad(p.video.durationSeconds % 60)}` : '';
+const credits = [
+  ...(p.client ? [{ role: 'Client', name: p.client }] : []),
+  { role: 'Brand', name: p.brand },
+  ...p.credits,
+];
+---
+<Base title={`${label} prototype`} noindex chrome={false} bodyClass="lp-body">
+  <SiteHeader lab />
+  <DotGrid />
+  <main id="main" class="lp-main pj" data-pj>
+    <nav class="pj-bar" aria-label="Project">
+      <a class="pj-f" href="/lab/work/">[ ← ALL WORK ]</a>
+      <span class="pj-dim">PROJECT&nbsp;<b>{pad(i + 1)}</b>&nbsp;/&nbsp;{pad(total)}</span>
+      <span class="pj-pn"><a class="pj-f" href={`/lab/work/${prev.id}/`} aria-label={`Previous project: ${prev.data.brand}`}>[ PREV ]</a><a class="pj-f" href={`/lab/work/${next.id}/`} aria-label={`Next project: ${next.data.brand}`}>[ NEXT ]</a></span>
+    </nav>
+
+    <section class="pj-stage" aria-label="Film">
+      <div class="pj-player" data-pj-player data-src={video || undefined}>
+        {p.thumbnail
+          ? <Image src={p.thumbnail} alt={p.thumbnailAlt || label} widths={[960, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" class="pj-poster" />
+          : <img src="/images/VFX_IMG.webp" alt="" class="pj-poster" width="1920" height="1080" />}
+        <span class="hb tl"></span><span class="hb tr"></span><span class="hb bl"></span><span class="hb br"></span>
+        {video && (
+          <div class="pj-play">
+            <SyButton label="Play film" num={pad(i + 1)} icon="play" enter={dur || 'FILM'} data-pj-play aria-label={`Play ${label}`} />
+          </div>
+        )}
+        <div class="pj-meta" aria-hidden="true"><span>{p.brand.toUpperCase()}</span><span>{dur ? `RUNTIME ${dur}` : 'STOCKYARD STUDIOS'}</span></div>
+      </div>
+    </section>
+
+    <section class="pj-info" aria-labelledby="pj-h">
+      <div class="pj-main">
+        {p.brandLogo
+          ? <Image src={p.brandLogo} alt={`${p.brand} logo`} height={96} class="pj-logo" />
+          : <p class="lp-micro pj-brand">{p.brand}</p>}
+        <h1 class="pj-title" id="pj-h"><span class="sr-only">{p.brand}: </span>{p.title}</h1>
+        {p.summary && <p class="pj-desc">{p.summary}</p>}
+      </div>
+      <div class="pj-credits">
+        <div class="lp-rule"><i class="s"></i><span>CREDITS</span><i class="g"></i><span>{pad(credits.length)}</span><i class="e"></i></div>
+        <dl class="pj-dl">
+          {credits.map((c) => <div><dt>{c.role}</dt><dd>{c.name}</dd></div>)}
+        </dl>
+      </div>
+      <div class="pj-tags">
+        <i class="g"></i>
+        <ul aria-label="Disciplines">{p.disciplines.map((d) => <li><a class="pj-f" href={`/lab/work/?d=${d}`}>{DISCIPLINE_LABELS[d] ?? d}</a></li>)}</ul>
+        <i class="e"></i>
+      </div>
+    </section>
+
+    {p.stills.length > 0 && (
+      <section class="lp-sec pj-stills" aria-label="Stills">
+        <div class="lp-rule"><i class="s"></i><span>STILLS</span><i class="g"></i><span>{pad(p.stills.length)}</span><i class="e"></i></div>
+        <div class="pj-stills__grid">{p.stills.map((s, k) => s.image && <Image src={s.image} alt={s.alt || `${label} still ${k + 1}`} widths={[600, 1200]} sizes="(max-width: 767px) 100vw, 50vw" loading="lazy" />)}</div>
+      </section>
+    )}
+    {hasCaseStudy && <article class="lp-sec pj-case"><div class="lp-rule"><i class="s"></i><span>CASE STUDY</span><i class="g"></i></div><div class="pj-case__body"><Content /></div></article>}
+
+    <div class="pj-next">
+      <SyButton label={`Next: ${next.data.brand}`} num={pad(((i + 1) % total) + 1)} href={`/lab/work/${next.id}/`} tags={tags(next.data.disciplines)} full />
+    </div>
+
+    <section class="lp-sec pj-more" aria-labelledby="pj-more-h">
+      <div class="lp-rule"><i class="s"></i><span id="pj-more-h">MORE PROJECTS</span><i class="g"></i><span>{pad(more.length)}</span><i class="e"></i></div>
+      <ul class="pj-more__grid">{more.map((m) => <li><WorkCard project={m.p} num={pad(m.n + 1)} sizes="(max-width: 767px) 100vw, 33vw" /></li>)}</ul>
+      <div class="pj-more__all"><SyButton label="See all work" num={pad(total)} href="/lab/work/" /></div>
+    </section>
+  </main>
+  <LabFooter lab />
+  <Grain />
+</Base>
+
+<script>
+  const init = () => {
+    const pl = document.querySelector<HTMLElement>('[data-pj-player]');
+    if (!pl || pl.dataset.ready) return; pl.dataset.ready = '1';
+    const btn = pl.querySelector<HTMLElement>('[data-pj-play]'), src = pl.dataset.src;
+    if (!btn || !src) return;
+    const play = () => {
+      const f = document.createElement('iframe');
+      f.src = src; f.title = btn.getAttribute('aria-label') || 'Film'; f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true;
+      f.className = 'pj-frame'; pl.appendChild(f); pl.classList.add('is-playing'); f.focus();
+    };
+    btn.addEventListener('click', play);
+    pl.querySelector('.pj-poster')?.addEventListener('click', play);
+  };
+  document.addEventListener('astro:page-load', init); init();
+</script>
+
+<style is:global>
+  .pj-bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; margin: var(--sy-space-5) var(--sy-gutter) 0; min-height: var(--sy-tap); border-top: 1px solid var(--sy-line-soft); border-bottom: 1px solid var(--sy-line-soft); font: 400 var(--sy-fs-micro)/1 var(--sy-font); letter-spacing: var(--sy-track-label); }
+  .pj-dim { justify-self: center; color: var(--sy-text-dim); } .pj-dim b { color: #fff; font-weight: 400; }
+  .pj-pn { display: flex; gap: var(--sy-space-1); justify-self: end; }
+  .pj-f { position: relative; isolation: isolate; display: inline-block; padding: var(--sy-space-2); color: #fff; text-decoration: none; white-space: nowrap; }
+  .pj-bar > .pj-f:first-child { margin-left: calc(var(--sy-space-2) * -1); } .pj-pn .pj-f:last-child { margin-right: calc(var(--sy-space-2) * -1); }
+  .pj-f::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #fff; clip-path: inset(0 100% 0 0); transition: clip-path .18s steps(3); }
+  .pj-f:is(:hover, :focus-visible) { color: #000; transition: color 0s .06s; } .pj-f:is(:hover, :focus-visible)::before { clip-path: inset(0); }
+  .pj-f:focus-visible { outline: 1px solid #fff; outline-offset: 1px; }
+
+  .pj-stage { padding: var(--sy-space-5) var(--sy-gutter) 0; }
+  .pj-player { position: relative; aspect-ratio: 16 / 9; max-height: calc(100svh - 9rem); width: 100%; margin: 0 auto; overflow: hidden; background: #050505; }
+  .pj-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.62); transform: scale(1.02); transition: filter .8s var(--sy-ease), transform 1.2s var(--sy-ease); cursor: pointer; }
+  .pj-player:hover .pj-poster { filter: brightness(.75); transform: scale(1); }
+  .pj-player .hb { position: absolute; width: 18px; height: 18px; border: 0 solid #fff; z-index: 3; pointer-events: none; }
+  .pj-player .hb.tl { top: 14px; left: 14px; border-width: 1px 0 0 1px; } .pj-player .hb.tr { top: 14px; right: 14px; border-width: 1px 1px 0 0; }
+  .pj-player .hb.bl { bottom: 14px; left: 14px; border-width: 0 0 1px 1px; } .pj-player .hb.br { bottom: 14px; right: 14px; border-width: 0 1px 1px 0; }
+  .pj-play { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none; }
+  .pj-play .syb { pointer-events: auto; opacity: .85; background: rgba(0,0,0,.25); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  .pj-meta { position: absolute; left: 44px; right: 44px; bottom: 20px; z-index: 2; display: flex; justify-content: space-between; font-size: .5625rem; letter-spacing: .14em; color: rgba(255,255,255,.6); pointer-events: none; }
+  .pj-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 4; background: #000; }
+  .pj-player.is-playing :is(.pj-play, .pj-meta, .hb) { display: none; }
+
+  .pj-info { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--sy-space-7) var(--sy-space-8); padding: var(--sy-space-8) var(--sy-gutter) var(--sy-space-7); margin: 0 var(--sy-gutter); padding-inline: 0; }
+  .pj-main { display: grid; align-content: start; gap: var(--sy-space-5); }
+  .pj-logo { height: clamp(40px, 5vw, 72px); width: auto; max-width: 280px; object-fit: contain; object-position: left; filter: brightness(0) invert(1); }
+  .pj-title { margin: 0; font-size: var(--sy-fs-h1); line-height: var(--sy-lh-tight); font-weight: 400; letter-spacing: -.015em; }
+  .pj-desc { margin: 0; max-width: 38rem; font-size: var(--sy-fs-lead); line-height: 1.45; color: rgba(255,255,255,.8); }
+  .pj-credits .lp-rule { margin-bottom: var(--sy-space-2); }
+  .pj-dl { margin: 0; }
+  .pj-dl div { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: var(--sy-space-4); align-items: baseline; padding: var(--sy-space-3) var(--sy-space-2); border-bottom: 1px solid var(--sy-line-soft); }
+  .pj-dl dt { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); text-transform: uppercase; color: var(--sy-text-dim); }
+  .pj-dl dd { margin: 0; font-size: var(--sy-fs-small); }
+  /* discipline tags set into the bottom rule of the info block, bottom right */
+  .pj-tags { grid-column: 1 / -1; position: absolute; left: 0; right: 0; bottom: 0; transform: translateY(50%); display: flex; align-items: center; gap: 6px; }
+  .pj-tags i { display: block; height: 1px; background: var(--sy-line-soft); } .pj-tags .g { flex: 1; } .pj-tags .e { flex: 0 0 34px; }
+  .pj-tags ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 2px; font-size: .625rem; letter-spacing: .14em; text-transform: uppercase; background: #000; }
+  .pj-tags .pj-f { padding: 6px 8px; color: rgba(255,255,255,.75); }
+
+  .pj-stills__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sy-space-5); }
+  .pj-stills__grid img { width: 100%; height: auto; display: block; }
+  .pj-case__body { max-width: 44rem; font-size: var(--sy-fs-body); line-height: var(--sy-lh-body); color: rgba(255,255,255,.85); }
+  .pj-next { padding: var(--sy-space-9) var(--sy-gutter) 0; }
+  .pj-more__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sy-space-6); }
+  .pj-more__all { display: flex; justify-content: flex-end; padding: var(--sy-space-7) 0 var(--sy-section); }
+
+  @media (max-width: 991px) { .pj-info { grid-template-columns: 1fr; } .pj-more__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pj-more__grid li:nth-child(3) { display: none; } }
+  @media (max-width: 767px) {
+    .pj-bar { grid-template-columns: auto auto; } .pj-dim { display: none; }
+    .pj-stage { padding-top: var(--sy-space-4); }
+    .pj-player { aspect-ratio: 4 / 5; max-height: none; }
+    .pj-meta { left: 20px; right: 20px; } .pj-meta span:last-child { display: none; }
+    .pj-play .syb { min-width: 12rem; }
+    .pj-dl div { grid-template-columns: 1fr; gap: 2px; }
+    .pj-stills__grid, .pj-more__grid { grid-template-columns: 1fr; } .pj-more__grid li:nth-child(3) { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pj-poster, .pj-f::before { transition: none; } }
+</style>
