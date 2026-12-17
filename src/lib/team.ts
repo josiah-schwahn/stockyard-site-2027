@@ -6,7 +6,7 @@ export const TEAM: Member[] = [
   { name: 'Josiah Schwahn', role: 'Executive Producer / Creative Director', email: 'josiah@stockyardvfx.com', phone: '406.580.7477', color: 'is_will', accent: '#ff5050' },
   { name: 'Will Bachman', role: 'VFX Supervisor / Lead 3D Artist', email: 'will@stockyardvfx.com', accent: '#3fc8ff' },
   { name: 'Annika Danenhauer', role: 'Lead Animator', email: 'annika@stockyardvfx.com', color: 'is_annika', accent: '#ff9d00' },
-  { name: 'Chase DeOpsomer', role: 'Mission Ranch Production Partner', email: 'chase@stockyardvfx.com', phone: '406.600.4649', color: 'is_chase', accent: '#1ce13d' },
-  { name: 'Max Linnett', role: 'Post-Producer', accent: '#b78cff' }, // email not known yet
+  { name: 'Chase DeOpsomer', role: 'Mission Ranch Production Partner', email: 'chase@missionranch.co', phone: '406.600.4649', color: 'is_chase', accent: '#1ce13d' },
+  { name: 'Max Linnett', role: 'Post-Producer', email: 'max@stockyardvfx.com', accent: '#b78cff' },
   { name: 'Jonathan Crabtree', role: 'Business Operations', email: 'jonathan@stockyardvfx.com', color: 'is_jonathan', accent: '#f124f1' },
 ];
