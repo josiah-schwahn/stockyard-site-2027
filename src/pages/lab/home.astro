@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Arrows from '../../components/Arrows.astro';
 import SyButton from '../../components/SyButton.astro';
 import Grain from '../../components/lab/Grain.astro';
+import '../../styles/nav-hover.css';
 import { Image } from 'astro:assets';
 import { getProjects } from '../../lib/projects';
 import { DISCIPLINE_LABELS, SITE } from '../../lib/site';
@@ -55,26 +56,26 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   <header class="h-nav h-nav--1" data-hv="1">
     <a href="/lab/home/" class="h-nav__logo" aria-label="Stockyard Studios home"><img src="/images/sy-mark-primary.png" alt="" width="709" height="88" /></a>
     <nav aria-label="Main" class="h-nav__links">
-      <a href="#work"><span>01</span>Work</a>
-      <a href="/about/"><span>02</span>Studio</a>
-      <a href="/contact/"><span>03</span>Contact</a>
+      <a href="/lab/work/"><span>01</span>Work</a>
+      <a href="/lab/about/"><span>02</span>Studio</a>
+      <a href="/lab/contact/"><span>03</span>Contact</a>
     </nav>
     <div class="h-nav__end">
       <span class="h-clock" title="Studio time, Bozeman MT">BZN <b class="h-clock__t">--:--</b></span>
-      <a class="h-btn h-btn--solid h-hide-sm" href="/contact/">Start a project <Arrows class="is_90 h-btn__arrows" /></a>
+      <a class="h-btn h-btn--solid h-hide-sm" href="/lab/contact/">Start a project <Arrows class="is_90 h-btn__arrows" /></a>
       <button type="button" class="h-menubtn h-show-sm" data-menu aria-expanded="false">Menu<span class="h-blk"></span></button>
     </div>
   </header>
 
   <header class="h-nav h-nav--2" data-hv="2">
     <nav aria-label="Main" class="h2-side">
-      <a href="#work" class="h2-link">01 // Work</a>
-      <a href="/about/" class="h2-link">02 // Studio</a>
+      <a href="/lab/work/" class="h2-link">01 // Work</a>
+      <a href="/lab/about/" class="h2-link">02 // Studio</a>
     </nav>
     <a href="/lab/home/" class="h-nav__logo h2-logo" aria-label="Stockyard Studios home"><img src="/images/sy-mark-primary.png" alt="" width="709" height="88" /></a>
     <nav aria-label="Secondary" class="h2-side h2-side--r">
-      <a href="/contact/" class="h2-link">03 // Contact</a>
-      <a href="/contact/" class="h2-link h2-link--cta">Start a project</a>
+      <a href="/lab/contact/" class="h2-link">03 // Contact</a>
+      <a href="/lab/contact/" class="h2-link h2-link--cta">Start a project</a>
     </nav>
     <button type="button" class="h-menubtn h-show-sm" data-menu aria-expanded="false">Menu<span class="h-blk"></span></button>
   </header>
@@ -87,9 +88,8 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
 
   <header class="h-nav h-nav--4" data-hv="4">
     <a href="/lab/home/" class="h4-cell h4-brand" aria-label="Stockyard Studios home"><img src="/images/sy-mark-letter.png" alt="" width="558" height="166" /></a>
-    <span class="h4-cell h4-dim h-hide-sm">45.6770° N 111.0429° W</span>
     <nav aria-label="Main" class="h4-cell h4-links h-hide-sm">
-      <a href="#work">[ WORK ]</a><a href="/about/">[ ABOUT ]</a><a href="/contact/">[ CONTACT ]</a>
+      <a href="/lab/work/"><span class="nb">[</span><span class="nl">WORK</span><span class="nb">]</span></a><a href="/lab/about/"><span class="nb">[</span><span class="nl">ABOUT</span><span class="nb">]</span></a><a href="/lab/contact/"><span class="nb">[</span><span class="nl">CONTACT</span><span class="nb">]</span></a>
     </nav>
     <span class="h4-cell h4-dim h4-end h-hide-sm">BZN&nbsp;<b class="h-clock__t">--:--</b></span>
     <button type="button" class="h4-cell h4-menu h-show-sm" data-menu aria-expanded="false">MENU<span class="h-blk"></span></button>
@@ -98,9 +98,9 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   <!-- shared full-screen menu (all variations on phones, variation 3 everywhere) -->
   <div class="h-menu" id="h-menu" hidden>
     <nav aria-label="Menu" class="h-menu__links">
-      <a href="#work" data-close><span>01</span>Work</a>
-      <a href="/about/" data-close><span>02</span>About</a>
-      <a href="/contact/" data-close><span>03</span>Contact</a>
+      <a href="/lab/work/" data-close><span>01</span>Work</a>
+      <a href="/lab/about/" data-close><span>02</span>About</a>
+      <a href="/lab/contact/" data-close><span>03</span>Contact</a>
     </nav>
     <div class="h-menu__foot"><a href="mailto:studio@stockyardvfx.com">studio@stockyardvfx.com</a><span>Bozeman, Montana · BZN <b class="h-clock__t">--:--</b></span></div>
   </div>
@@ -117,7 +117,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
               <Image src={p.data.thumbnail!} alt={p.data.thumbnailAlt} widths={[960, 1600, 2400]} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
             </div>
             <div class="h-slide__body">
-              <p class="h-eyebrow">SELECTED WORK <span class="h-cursor">▌</span></p>
+              <p class="h-eyebrow">STUDIO WORK <span class="h-cursor">▌</span></p>
               {p.data.brandLogo
                 ? <Image src={p.data.brandLogo} alt={p.data.brand} class="h-slide__logo" height={72} />
                 : <p class="h-slide__brand">{p.data.brand}</p>}
@@ -125,7 +125,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
               {p.data.summary && <p class="h-slide__sum">{p.data.summary}</p>}
               <p class="h-slide__meta">[ {disc(p.data.disciplines)} ]</p>
               <div class="h-slide__cta">
-                <SyButton label="View project" num={pad(i + 1)} href={`/work/${p.id}/`} tags={p.data.disciplines.map((x) => DISCIPLINE_LABELS[x] ?? x)} tabindex={i === 0 ? 0 : -1} />
+                <SyButton label="View project" num={pad(i + 1)} href={`/lab/work/${p.id}/`} tags={p.data.disciplines.map((x) => DISCIPLINE_LABELS[x] ?? x)} tabindex={i === 0 ? 0 : -1} />
               </div>
             </div>
           </article>
@@ -260,13 +260,13 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
       <div class="h-index__peek" aria-hidden="true">{index.map((p, i) => <Image src={p.data.thumbnail!} alt="" widths={[640]} sizes="320px" loading="lazy" data-i={i} />)}</div>
       <ol class="h-list">
         {index.map((p, i) => (
-          <li><a href={`/work/${p.id}/`} class="h-row" data-i={i} data-blockfx="sy">
+          <li><a href={`/lab/work/${p.id}/`} class="h-row" data-i={i} data-blockfx="sy">
             <span class="n">{pad(i + 1)}</span><span class="b">{p.data.brand}</span><span class="t">{p.data.title}</span><span class="d">{disc(p.data.disciplines)}</span>
             <Arrows class="is_90 h-row__arrows" />
           </a></li>
         ))}
       </ol>
-      <div class="h-index__more"><SyButton label="See all work" num={pad(index.length)} href="/work/" full /></div>
+      <div class="h-index__more"><SyButton label="See all work" num={pad(index.length)} href="/lab/work/" full /></div>
     </section>
 
     <!-- 7. Closing CTA -->
@@ -283,7 +283,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
     <a class="hf1-mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
     <div class="hf-bar">
       <a href="/lab/home/" class="hf-cell" aria-label="Stockyard Studios home"><img src="/images/sy-mark-letter.png" alt="" width="558" height="166" class="hf-sy" /></a>
-      <nav class="hf-cell hf-links" aria-label="Footer"><a href="/work/">[ WORK ]</a><a href="/about/">[ ABOUT ]</a><a href="/contact/">[ CONTACT ]</a></nav>
+      <nav class="hf-cell hf-links" aria-label="Footer"><a href="/lab/work/"><span class="nb">[</span><span class="nl">WORK</span><span class="nb">]</span></a><a href="/lab/about/"><span class="nb">[</span><span class="nl">ABOUT</span><span class="nb">]</span></a><a href="/lab/contact/"><span class="nb">[</span><span class="nl">CONTACT</span><span class="nb">]</span></a></nav>
       <nav class="hf-cell hf-links" aria-label="Social"><a href={SITE.socials.instagram} rel="me noopener" target="_blank">[ INSTAGRAM ]</a><a href={SITE.socials.linkedin} rel="me noopener" target="_blank">[ LINKEDIN ]</a></nav>
       <span class="hf-cell hf-dim hf-end">BZN&nbsp;<b class="h-clock__t">--:--</b></span>
     </div>
@@ -293,7 +293,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   <footer class="hf hf--2" data-fv="2">
     <div class="hf2-cols">
       <div><p class="hf-k">CONTACT</p><a class="hf-big" href={`mailto:${SITE.email}`}>{SITE.email}</a></div>
-      <div><p class="hf-k">INDEX</p><a href="/work/">Work</a><a href="/about/">About</a><a href="/contact/">Contact</a></div>
+      <div><p class="hf-k">INDEX</p><a href="/lab/work/">Work</a><a href="/lab/about/">About</a><a href="/lab/contact/">Contact</a></div>
       <div><p class="hf-k">FOLLOW</p><a href={SITE.socials.instagram} rel="me noopener" target="_blank">Instagram</a><a href={SITE.socials.linkedin} rel="me noopener" target="_blank">LinkedIn</a></div>
     </div>
     <canvas class="hf2-dots" aria-hidden="true"></canvas>
@@ -312,9 +312,9 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
         </form>
       </section>
       <ol class="hf3-index">
-        <li><a href="/work/"><span>01</span>Work</a></li>
-        <li><a href="/about/"><span>02</span>About</a></li>
-        <li><a href="/contact/"><span>03</span>Contact</a></li>
+        <li><a href="/lab/work/"><span>01</span>Work</a></li>
+        <li><a href="/lab/about/"><span>02</span>About</a></li>
+        <li><a href="/lab/contact/"><span>03</span>Contact</a></li>
         <li><a href={SITE.socials.instagram} rel="me noopener" target="_blank"><span>04</span>Instagram</a></li>
         <li><a href={SITE.socials.linkedin} rel="me noopener" target="_blank"><span>05</span>LinkedIn</a></li>
       </ol>
@@ -329,7 +329,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
     </div>
     <div class="hf-bar">
       <span class="hf-cell hf-dim">© {new Date().getFullYear()} STOCKYARD STUDIOS LLC</span>
-      <nav class="hf-cell hf-links" aria-label="Footer"><a href="/work/">[ WORK ]</a><a href="/about/">[ ABOUT ]</a><a href="/contact/">[ CONTACT ]</a><a href={SITE.socials.instagram} rel="me noopener" target="_blank">[ IG ]</a><a href={SITE.socials.linkedin} rel="me noopener" target="_blank">[ IN ]</a></nav>
+      <nav class="hf-cell hf-links" aria-label="Footer"><a href="/lab/work/"><span class="nb">[</span><span class="nl">WORK</span><span class="nb">]</span></a><a href="/lab/about/"><span class="nb">[</span><span class="nl">ABOUT</span><span class="nb">]</span></a><a href="/lab/contact/"><span class="nb">[</span><span class="nl">CONTACT</span><span class="nb">]</span></a><a href={SITE.socials.instagram} rel="me noopener" target="_blank">[ IG ]</a><a href={SITE.socials.linkedin} rel="me noopener" target="_blank">[ IN ]</a></nav>
       <span class="hf-cell hf-dim hf-end">BZN&nbsp;<b class="h-clock__t">--:--</b></span>
     </div>
   </footer>
@@ -339,10 +339,10 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
       <nav class="hf5-col" aria-label="Site index">
         <p class="hf5-k">INDEX</p>
         <ul class="hf5-list">
-          <li><a href="/" data-scr><span class="hf5-n">[01]</span><span class="hf5-l">HOME</span><span class="hf5-d">FEATURED WORK</span></a></li>
-          <li><a href="/work/" data-scr><span class="hf5-n">[02]</span><span class="hf5-l">WORK</span><span class="hf5-d">SELECTED PROJECTS</span></a></li>
-          <li><a href="/about/" data-scr><span class="hf5-n">[03]</span><span class="hf5-l">ABOUT</span><span class="hf5-d">STUDIO + TEAM</span></a></li>
-          <li><a href="/contact/" data-scr><span class="hf5-n">[04]</span><span class="hf5-l">CONTACT</span><span class="hf5-d">START A PROJECT</span></a></li>
+          <li><a href="/lab/home/?skip" data-scr><span class="hf5-n">[01]</span><span class="hf5-l">HOME</span><span class="hf5-d">FEATURED WORK</span></a></li>
+          <li><a href="/lab/work/" data-scr><span class="hf5-n">[02]</span><span class="hf5-l">WORK</span><span class="hf5-d">STUDIO WORK</span></a></li>
+          <li><a href="/lab/about/" data-scr><span class="hf5-n">[03]</span><span class="hf5-l">ABOUT</span><span class="hf5-d">STUDIO + TEAM</span></a></li>
+          <li><a href="/lab/contact/" data-scr><span class="hf5-n">[04]</span><span class="hf5-l">CONTACT</span><span class="hf5-d">START A PROJECT</span></a></li>
         </ul>
       </nav>
       <nav class="hf5-col" aria-label="Social">
@@ -374,6 +374,8 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
 
   <Grain />
   <script>
+    import { initBlockFx } from '../../scripts/blockfx';
+    import { navHover } from '../../scripts/nav-hover';
     const run = () => {
       const body = document.body;
       if (!body.classList.contains('h-body')) return;
@@ -388,6 +390,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
       const hv = (location.search.match(/header=(\d)/) || [])[1] || '4'; // header 4 chosen (2026-12-17)
       const nav = document.querySelector<HTMLElement>(`.h-nav[data-hv="${hv}"]`) ?? document.querySelector<HTMLElement>('.h-nav')!;
       nav.classList.add('is-active');
+      navHover(nav, '.h4-links a', initBlockFx);
       let lastY = scrollY;
       const onScroll = () => {
         nav.classList.toggle('is-scrolled', scrollY > 24);
@@ -899,7 +902,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   .h-nav--3 { grid-template-columns: auto 1fr auto; }
   .h3-mid { justify-self: center; font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); text-transform: uppercase; color: var(--sy-text-dim); }
   /* 4: thin terminal bar, chunky inverted-block hover, hides on scroll down */
-  .h-nav--4 { grid-template-columns: auto 1fr auto auto; gap: 0; padding: 0 var(--sy-gutter); border-bottom: 1px solid var(--sy-line-soft); background: rgba(0,0,0,.85); backdrop-filter: blur(10px); transition: transform .35s var(--sy-ease); font: 400 var(--sy-fs-micro)/1 var(--sy-font); letter-spacing: var(--sy-track-label); }
+  .h-nav--4 { grid-template-columns: auto 1fr auto; gap: 0; padding: 0 var(--sy-gutter); border-bottom: 1px solid var(--sy-line-soft); background: rgba(0,0,0,.85); backdrop-filter: blur(10px); transition: transform .35s var(--sy-ease); font: 400 var(--sy-fs-micro)/1 var(--sy-font); letter-spacing: var(--sy-track-label); }
   .h-nav--4.is-hidden { transform: translateY(-100%); }
   .h4-cell { display: flex; align-items: center; min-height: var(--sy-tap); padding: 0 var(--sy-space-5); border-right: 1px solid var(--sy-line-soft); color: #fff; text-decoration: none; }
   .h4-cell:last-child { border-right: 0; padding-right: 0; }
@@ -1198,7 +1201,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   @media (max-width: 900px) {
     .hf5-grid { grid-template-columns: 1fr; gap: var(--sy-space-7); }
     .hf5-base { grid-template-columns: 1fr auto; }
-    .hf5-mid { display: none; }
+    .hf5-base { grid-template-columns: 1fr auto; } .hf5-mid { grid-row: 2; grid-column: 1 / -1; }
   }
 
   /* ---------- services carousel ---------- */

@@ -1,0 +1,34 @@
+/* Header nav (Work / About / Contact) hover options, picked with &nav=1..4.
+   Links are [ LABEL ] with the brackets in their own spans. 0 = current stepped white block (unchanged). */
+:is(.sh-links, .h4-links) a { display: inline-flex; align-items: center; gap: .5em; }
+:is(.sh-links, .h4-links) .nb { display: inline-block; }
+
+/* shared for 1-4: dim at rest, full white on hover / current page, no block fill */
+[data-nav]:not([data-nav='0']) :is(.sh-links, .h4-links) a { color: rgba(255,255,255,.6); transition: color .25s ease-out; }
+[data-nav]:not([data-nav='0']) :is(.sh-links, .h4-links) a::before { display: none; }
+[data-nav]:not([data-nav='0']) :is(.sh-links, .h4-links) a:is(:hover, :focus-visible, .is-current, [aria-current='page']) { color: #fff; }
+
+/* 1: hairline underline draws in under the word, brackets stay */
+[data-nav='1'] :is(.sh-links, .h4-links) .nl { position: relative; }
+[data-nav='1'] :is(.sh-links, .h4-links) .nl::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 1px; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform .3s var(--sy-ease); }
+[data-nav='1'] :is(.sh-links, .h4-links) a:is(:hover, :focus-visible, .is-current, [aria-current='page']) .nl::after { transform: scaleX(1); }
+
+/* 2: brackets close in on the word and brighten */
+[data-nav='2'] :is(.sh-links, .h4-links) .nb { opacity: .45; transition: transform .3s var(--sy-ease), opacity .25s; }
+[data-nav='2'] :is(.sh-links, .h4-links) a:is(:hover, :focus-visible) .nb:first-child { transform: translateX(.3em); opacity: 1; }
+[data-nav='2'] :is(.sh-links, .h4-links) a:is(:hover, :focus-visible) .nb:last-child { transform: translateX(-.3em); opacity: 1; }
+[data-nav='2'] :is(.sh-links, .h4-links) a:is(.is-current, [aria-current='page']) .nb { opacity: 1; }
+
+/* 3: faint fill fades in behind the link, a small block cursor blinks after the word */
+[data-nav='3'] :is(.sh-links, .h4-links) a { transition: color .25s ease-out, background-color .25s ease-out; }
+[data-nav='3'] :is(.sh-links, .h4-links) a:is(:hover, :focus-visible) { background: rgba(255,255,255,.09); }
+[data-nav='3'] :is(.sh-links, .h4-links) a:is(:hover, :focus-visible) .nl::after { content: ''; display: inline-block; width: .5em; height: .9em; margin-left: .3em; vertical-align: -.1em; background: #fff; animation: nav-blink 1.06s steps(1) infinite; }
+[data-nav='3'] :is(.sh-links, .h4-links) a:is(.is-current, [aria-current='page']) { background: rgba(255,255,255,.05); }
+
+/* 4: the locked block flicker (sy) behind the link; current page gets a small dot */
+[data-nav='4'] :is(.sh-links, .h4-links) a { position: relative; isolation: isolate; }
+[data-nav='4'] :is(.sh-links, .h4-links) a .blockfx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+[data-nav='4'] :is(.sh-links, .h4-links) a:is(.is-current, [aria-current='page']) .nl::before { content: ''; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: #fff; margin-right: .5em; vertical-align: .2em; }
+
+@keyframes nav-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { :is(.sh-links, .h4-links) :is(a, .nb, .nl::after) { transition: none !important; animation: none !important; } }

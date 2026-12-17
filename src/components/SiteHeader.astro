@@ -3,6 +3,7 @@
 // SY lettermark, Work / About / Contact, Bozeman time. Stepped white-block hover.
 // Hides on scroll down, returns on scroll up. Phones get a full-screen menu.
 // Side edges sit on --sy-gutter so they line up with page content.
+import '../styles/nav-hover.css';
 // lab: links point at the /lab versions of each page (review builds only).
 const { lab = false } = Astro.props as { lab?: boolean };
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
@@ -19,9 +20,8 @@ const isActive = (href: string) => {
 ---
 <header class="sh" data-sh>
   <a href={lab ? '/lab/home/?skip' : '/'} class="sh-cell sh-brand" aria-label="Stockyard Studios home"><img src="/images/sy-mark-letter.png" alt="" width="558" height="166" /></a>
-  <span class="sh-cell sh-dim sh-hide-sm">45.6770° N 111.0429° W</span>
   <nav aria-label="Main" class="sh-cell sh-links sh-hide-sm">
-    {links.map((l) => <a href={l.href} class:list={{ 'is-current': isActive(l.href) }} aria-current={isActive(l.href) ? 'page' : undefined}>[ {l.label.toUpperCase()} ]</a>)}
+    {links.map((l) => <a href={l.href} class:list={{ 'is-current': isActive(l.href) }} aria-current={isActive(l.href) ? 'page' : undefined}><span class="nb">[</span><span class="nl">{l.label.toUpperCase()}</span><span class="nb">]</span></a>)}
   </nav>
   <span class="sh-cell sh-dim sh-end sh-hide-sm">BZN&nbsp;<b data-sh-clock>--:--</b></span>
   <button type="button" class="sh-cell sh-menubtn sh-show-sm" data-sh-menu aria-expanded="false" aria-controls="sh-menu"><span data-sh-label>MENU</span><span class="sh-blk"></span></button>
@@ -35,10 +35,13 @@ const isActive = (href: string) => {
 </div>
 
 <script>
+  import { initBlockFx } from '../scripts/blockfx';
+  import { navHover } from '../scripts/nav-hover';
   const init = () => {
     const header = document.querySelector<HTMLElement>('[data-sh]');
     if (!header || header.dataset.ready) return;
     header.dataset.ready = '1';
+    navHover(header, '.sh-links a', initBlockFx);
     const clocks = document.querySelectorAll('[data-sh-clock]');
     const tick = () => { const t = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Denver' }).format(new Date()); clocks.forEach((c) => (c.textContent = t)); };
     tick(); setInterval(tick, 30000);
@@ -65,10 +68,11 @@ const isActive = (href: string) => {
 </script>
 
 <style is:global>
-  .sh { position: sticky; top: 0; z-index: 40; display: grid; grid-template-columns: auto 1fr auto auto; padding: 0 var(--sy-gutter); background: rgba(0, 0, 0, .85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--sy-line-soft); font: 400 var(--sy-fs-micro)/1 var(--sy-font); letter-spacing: var(--sy-track-label); color: #fff; transition: transform .35s var(--sy-ease); }
+  .sh { position: sticky; top: 0; z-index: 40; display: grid; grid-template-columns: auto 1fr auto; padding: 0 var(--sy-gutter); background: rgba(0, 0, 0, .85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--sy-line-soft); font: 400 var(--sy-fs-micro)/1 var(--sy-font); letter-spacing: var(--sy-track-label); color: #fff; transition: transform .35s var(--sy-ease); }
   .sh.is-hidden { transform: translateY(-100%); }
   .sh-cell { display: flex; align-items: center; min-height: var(--sy-tap); padding: 0 var(--sy-space-5); border-right: 1px solid var(--sy-line-soft); color: #fff; text-decoration: none; }
   .sh-cell:first-child { padding-left: 0; }
+  .sh-links { border-left: 0; }
   .sh-end, .sh-menubtn { padding-right: 0; border-right: 0; }
   .sh-brand img { height: 20px; width: auto; display: block; }
   .sh-dim { color: var(--sy-text-dim); } .sh-dim b { color: #fff; font-weight: 400; }

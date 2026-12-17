@@ -10,7 +10,7 @@ const kitAction = (settings as { newsletterAction?: string }).newsletterAction |
 const L = (h: string) => (lab ? `/lab${h}` : h);
 const idx = [
   { n: '01', l: 'HOME', d: 'FEATURED WORK', h: lab ? '/lab/home/?skip' : '/' },
-  { n: '02', l: 'WORK', d: 'SELECTED PROJECTS', h: L('/work/') },
+  { n: '02', l: 'WORK', d: 'STUDIO WORK', h: L('/work/') },
   { n: '03', l: 'ABOUT', d: 'STUDIO + TEAM', h: L('/about/') },
   { n: '04', l: 'CONTACT', d: 'START A PROJECT', h: L('/contact/') },
 ];
@@ -120,7 +120,7 @@ const idx = [
   @media (max-width: 900px) {
     .sf-grid { grid-template-columns: 1fr; gap: var(--sy-space-7); }
     .sf-base { grid-template-columns: 1fr auto; }
-    .sf-mid { display: none; }
+    .sf-mid { grid-row: 2; grid-column: 1 / -1; }
   }
   @media (prefers-reduced-motion: reduce) { .sf-list a::after { transition: none; } .sf-l::after, .sf-icons a::after { animation: none !important; } }
 </style>

@@ -1,6 +1,6 @@
 ---
 // Film grain over the page, for review: &grain=1..4 (off by default until Josiah picks).
-// 1 static, light · 2 static, heavier · 3 moving (stepped ~12fps), light · 4 moving + soft vignette.
+// Intensities halved 2026-12-17 (Josiah: too heavy). 1 static, light · 2 static, heavier · 3 moving (stepped ~12fps), light · 4 moving + soft vignette.
 // The noise is one 200px tile rendered once on load; motion is a stepped transform, so no per-frame drawing.
 ---
 <div class="grain" data-grain aria-hidden="true"></div>
@@ -8,7 +8,9 @@
   const init = () => {
     const el = document.querySelector<HTMLElement>('[data-grain]');
     if (!el || el.dataset.ready) return; el.dataset.ready = '1';
-    const g = (location.search.match(/grain=(\d)/) || [])[1];
+    const q = (location.search.match(/grain=(\d)/) || [])[1];
+    if (q) sessionStorage.setItem('sy-grain', q);   // sticks for the tab while browsing the lab
+    const g = q || sessionStorage.getItem('sy-grain');
     if (!g || g === '0') return;
     const S = 200, c = document.createElement('canvas'); c.width = c.height = S;
     const x = c.getContext('2d')!, im = x.createImageData(S, S);
@@ -24,9 +26,9 @@
   .grain { display: none; position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
   .grain[data-g] { display: block; }
   .grain::before { content: ''; position: absolute; inset: -100px; background: var(--tile) 0 0 / 200px 200px repeat; opacity: var(--o, .05); }
-  .grain[data-g='1'] { --o: .045; }
-  .grain[data-g='2'] { --o: .085; }
-  .grain[data-g='3'], .grain[data-g='4'] { --o: .06; }
+  .grain[data-g='1'] { --o: .0225; }
+  .grain[data-g='2'] { --o: .0425; }
+  .grain[data-g='3'], .grain[data-g='4'] { --o: .03; }
   .grain:is([data-g='3'], [data-g='4']):not(.is-still)::before { animation: grain-step .8s steps(1) infinite; }
   .grain[data-g='4']::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, rgba(40,44,70,.10), transparent 60%), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55)); }
   @keyframes grain-step {
