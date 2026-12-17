@@ -310,7 +310,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
         let zoomStarted = false;
         const total = steps.reduce((n, s, i) => n + spanOf(i) + s[2], 0);
         const t0 = performance.now();
-        typeIntro(spanOf(0) * .4, spanOf(0) + steps[0][2] + 150, Math.max(A.h, B.h));
+        typeIntro(spanOf(0) + steps[0][2] + 150, B.h);
         const frame = (now: number) => {
           let t = now - t0, si = 0;
           while (si < steps.length - 1 && t > spanOf(si) + steps[si][2]) { t -= spanOf(si) + steps[si][2]; si++; }
@@ -393,17 +393,17 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
         requestAnimationFrame(frame);
       }).catch(() => finish());
       let done = false;
-      // ---- typewriter: "Welcome to the" under SY, then "Stockyard" as the wordmark lands ----
+      // ---- typewriter: "Welcome to the" above the wordmark, typed as it forms ----
       // &type=1 Mundial caps steady · 2 Mundial bold in bursts · 3 mono terminal · 4 Mundial light, word by word
-      function typeIntro(at1: number, at2: number, logoH: number) {
+      function typeIntro(at: number, logoH: number) {
         const tv = Number((location.search.match(/type=(\d)/) || [])[1] || 1);
         const box = loader.querySelector<HTMLElement>('.h-type')!;
         const txt = box.querySelector<HTMLElement>('.h-type__txt')!;
         const cur = box.querySelector<HTMLElement>('.h-type__cur')!;
         box.dataset.t = String(tv);
-        box.style.top = `${LH / 2 - 16 + logoH / 2 + 44}px`;
+        box.style.top = `${LH / 2 - 16 - logoH / 2 - 36}px`; box.style.transform = 'translateY(-100%)';
         if (vTag) vTag.textContent = `VARIATION ${v} · TYPE ${tv} · DOTS -${Math.round((1 - DOT_SCALE) * 100)}% · ALIVE ${alive}`;
-        const parts = tv === 4 ? ['Welcome to the', ' Stockyard'] : ['WELCOME TO THE', ' STOCKYARD'];
+        const parts = [tv === 4 ? 'Welcome to the' : 'WELCOME TO THE'];
         // anchor the line so the full sentence ends up centred and the block travels left to right
         const probe = document.createElement('span'); probe.textContent = parts.join(''); probe.style.cssText = 'visibility:hidden;position:absolute;white-space:pre';
         box.appendChild(probe); box.style.paddingLeft = `${Math.max(0, (LW - probe.offsetWidth) / 2)}px`; probe.remove();
@@ -430,8 +430,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
           }
           box.classList.remove('is-typing');
         };
-        setTimeout(() => typePart(parts[0]), at1);
-        setTimeout(() => typePart(parts[1]), at2);
+        setTimeout(() => typePart(parts[0]), at);
       }
       function finish() {
         if (done) return; done = true;
