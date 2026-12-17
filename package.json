@@ -20,6 +20,7 @@
     "@keystatic/core": "^0.6.10",
     "@lottiefiles/dotlottie-web": "^0.84.0",
     "astro": "^7.5.2",
+    "hls.js": "^1.7.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

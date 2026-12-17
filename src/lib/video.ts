@@ -1,9 +1,18 @@
 import settings from '../content/settings/site.json';
 
-const s = settings as { bunnyLibraryId?: string; showreelBunnyId?: string; showreelVimeoId?: string };
+const s = settings as { bunnyLibraryId?: string; bunnyCdnHostname?: string; showreelBunnyId?: string; showreelVimeoId?: string };
 export const BUNNY_LIBRARY_ID = s.bunnyLibraryId || '';
+export const BUNNY_CDN = (s.bunnyCdnHostname || '').replace(/^https?:\/\//, '').replace(/\/+$/, '');
 
-export interface VideoRef { bunnyVideoId?: string; vimeoId?: string }
+export interface VideoRef { bunnyVideoId?: string; vimeoId?: string; src?: string }
+
+/** Stream URL for the Stockyard player: a direct URL if set, else Bunny Stream HLS. Empty when neither is ready. */
+export function streamUrl(v: VideoRef | undefined): string {
+  if (!v) return '';
+  if (v.src) return v.src;
+  if (v.bunnyVideoId && BUNNY_CDN) return `https://${BUNNY_CDN}/${v.bunnyVideoId}/playlist.m3u8`;
+  return '';
+}
 
 /** Embed URL for the modal player. Bunny Stream first, Vimeo only as a fallback while migrating. */
 export function embedUrl(v: VideoRef | undefined): string {

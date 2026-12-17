@@ -23,6 +23,7 @@ const projects = defineCollection({
         .object({
           bunnyVideoId: z.string().optional().default(''),
           vimeoId: z.string().optional().default(''),
+          src: z.string().optional().default(''),
           durationSeconds: z.number().optional(),
         })
         .default({ bunnyVideoId: '', vimeoId: '' }),

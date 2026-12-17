@@ -12,7 +12,8 @@ import WorkCard from '../../../components/lab/WorkCard.astro';
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import { getProjects } from '../../../lib/projects';
-import { embedUrl } from '../../../lib/video';
+import { streamUrl } from '../../../lib/video';
+import SyPlayer from '../../../components/lab/SyPlayer.astro';
 import { DISCIPLINE_LABELS } from '../../../lib/site';
 import '../../../styles/lab-pages.css';
 
@@ -32,7 +33,9 @@ const { project, i, total, prev, next, more } = Astro.props;
 const p = project.data;
 const { Content } = await render(project);
 const hasCaseStudy = Boolean(project.body && project.body.trim());
-const video = embedUrl(p.video);
+const stream = streamUrl(p.video);
+// Until Bunny is connected, lab pages play a public HLS test stream so the player can be tried end to end.
+const DEMO_STREAM = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
 const pad = (n: number) => String(n).padStart(2, '0');
 const label = `${p.brand} – ${p.title}`;
 const tags = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x);
@@ -54,18 +57,7 @@ const credits = [
     </nav>
 
     <section class="pj-stage" aria-label="Film">
-      <div class="pj-player" data-pj-player data-src={video || undefined}>
-        {p.thumbnail
-          ? <Image src={p.thumbnail} alt={p.thumbnailAlt || label} widths={[960, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" class="pj-poster" />
-          : <img src="/images/VFX_IMG.webp" alt="" class="pj-poster" width="1920" height="1080" />}
-        <span class="hb tl"></span><span class="hb tr"></span><span class="hb bl"></span><span class="hb br"></span>
-        {video && (
-          <div class="pj-play">
-            <SyButton label="Play film" num={pad(i + 1)} icon="play" enter={dur || 'FILM'} data-pj-play aria-label={`Play ${label}`} />
-          </div>
-        )}
-        <div class="pj-meta" aria-hidden="true"><span>{p.brand.toUpperCase()}</span><span>{dur ? `RUNTIME ${dur}` : 'STOCKYARD STUDIOS'}</span></div>
-      </div>
+      <SyPlayer src={stream || DEMO_STREAM} demo={!stream} poster={p.thumbnail} title={label} num={pad(i + 1)} label={p.brand.toUpperCase()} />
     </section>
 
     <section class="pj-info" aria-labelledby="pj-h">
@@ -111,22 +103,6 @@ const credits = [
   <Grain />
 </Base>
 
-<script>
-  const init = () => {
-    const pl = document.querySelector<HTMLElement>('[data-pj-player]');
-    if (!pl || pl.dataset.ready) return; pl.dataset.ready = '1';
-    const btn = pl.querySelector<HTMLElement>('[data-pj-play]'), src = pl.dataset.src;
-    if (!btn || !src) return;
-    const play = () => {
-      const f = document.createElement('iframe');
-      f.src = src; f.title = btn.getAttribute('aria-label') || 'Film'; f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true;
-      f.className = 'pj-frame'; pl.appendChild(f); pl.classList.add('is-playing'); f.focus();
-    };
-    btn.addEventListener('click', play);
-    pl.querySelector('.pj-poster')?.addEventListener('click', play);
-  };
-  document.addEventListener('astro:page-load', init); init();
-</script>
 
 <style is:global>
   .pj-bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; margin: var(--sy-space-5) var(--sy-gutter) 0; min-height: var(--sy-tap); border-top: 1px solid var(--sy-line-soft); border-bottom: 1px solid var(--sy-line-soft); font: 400 var(--sy-fs-micro)/1 var(--sy-font); letter-spacing: var(--sy-track-label); }

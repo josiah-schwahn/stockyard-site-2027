@@ -1,0 +1,174 @@
+---
+// Stockyard video player (lab). Replaces the Vimeo embed: plays Bunny Stream HLS (native HLS on Safari/iOS,
+// hls.js elsewhere, loaded only on first play) or a direct MP4. Fine-line terminal controls: play/pause,
+// timecode, scrubber with buffered range, mute + volume, fullscreen. Keyboard: space/K play, ←/→ 5s, M mute, F full.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import SyButton from '../SyButton.astro';
+interface Props { src: string; poster?: ImageMetadata; title: string; num?: string; label?: string; demo?: boolean }
+const { src, poster, title, num = '01', label = '', demo = false } = Astro.props;
+const posterUrl = poster ? (await getImage({ src: poster, width: 1920, format: 'webp' })).src : '/images/VFX_IMG.webp';
+---
+<div class="syp" data-syp data-src={src} tabindex="-1" aria-label={`${title} video player`} role="region">
+  <video class="syp-v" playsinline preload="none" poster={posterUrl} aria-label={title}></video>
+  <span class="syp-hb tl"></span><span class="syp-hb tr"></span><span class="syp-hb bl"></span><span class="syp-hb br"></span>
+
+  <div class="syp-start">
+    <SyButton label="Play film" num={num} icon="play" enter={demo ? 'DEMO STREAM' : 'FILM'} data-syp-start aria-label={`Play ${title}`} />
+  </div>
+  <div class="syp-meta" aria-hidden="true"><span>{label}</span><span>{demo ? 'DEMO STREAM · BUNNY NOT CONNECTED' : 'STOCKYARD STUDIOS'}</span></div>
+  <div class="syp-wait" aria-hidden="true"><span>LOADING</span><i></i></div>
+
+  <div class="syp-bar" data-syp-bar>
+    <button type="button" class="syp-b" data-syp-toggle aria-label="Play"><span class="syp-i-play">PLAY</span><span class="syp-i-pause">PAUSE</span></button>
+    <span class="syp-tc" aria-hidden="true"><b data-syp-cur>00:00:00:00</b></span>
+    <div class="syp-scrub" data-syp-scrub role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00">
+      <i class="syp-buf" data-syp-buf></i><i class="syp-prog" data-syp-prog></i><i class="syp-head" data-syp-head></i>
+      <span class="syp-hover" data-syp-hover aria-hidden="true">00:00</span>
+    </div>
+    <span class="syp-tc syp-tc--dur" aria-hidden="true" data-syp-dur>00:00:00:00</span>
+    <button type="button" class="syp-b" data-syp-mute aria-label="Mute"><span class="syp-i-snd">SOUND</span><span class="syp-i-mut">MUTED</span></button>
+    <div class="syp-vol" data-syp-vol role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i data-syp-volfill></i></div>
+    <button type="button" class="syp-b" data-syp-full aria-label="Full screen">FULL</button>
+  </div>
+</div>
+
+<script>
+  const FPS = 24;
+  const tc = (t: number) => { t = Math.max(0, t || 0); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = Math.floor(t) % 60, f = Math.floor((t % 1) * FPS); return [h, m, s, f].map((n) => String(n).padStart(2, '0')).join(':'); };
+  const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+  const setup = (root: HTMLElement) => {
+    if (root.dataset.ready) return; root.dataset.ready = '1';
+    const v = root.querySelector<HTMLVideoElement>('video')!, src = root.dataset.src || '';
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const start = $<HTMLElement>('[data-syp-start]'), toggle = $<HTMLButtonElement>('[data-syp-toggle]'), mute = $<HTMLButtonElement>('[data-syp-mute]'), full = $<HTMLButtonElement>('[data-syp-full]');
+    const scrub = $<HTMLElement>('[data-syp-scrub]'), prog = $<HTMLElement>('[data-syp-prog]'), head = $<HTMLElement>('[data-syp-head]'), buf = $<HTMLElement>('[data-syp-buf]'), hov = $<HTMLElement>('[data-syp-hover]');
+    const cur = $<HTMLElement>('[data-syp-cur]'), dur = $<HTMLElement>('[data-syp-dur]'), vol = $<HTMLElement>('[data-syp-vol]'), volFill = $<HTMLElement>('[data-syp-volfill]');
+    let loaded = false, idle = 0;
+
+    const load = async () => {
+      if (loaded || !src) return; loaded = true;
+      if (/\.m3u8(\?|$)/.test(src) && !v.canPlayType('application/vnd.apple.mpegurl')) {
+        const { default: Hls } = await import('hls.js');
+        if (Hls.isSupported()) { const h = new Hls({ capLevelToPlayerSize: true }); h.loadSource(src); h.attachMedia(v); }
+        else v.src = src;
+      } else v.src = src;
+    };
+    const play = async () => { await load(); root.classList.add('is-started'); try { await v.play(); } catch { /* blocked: stays paused */ } };
+    const flip = () => (v.paused ? play() : v.pause());
+    const wake = () => { root.classList.remove('is-idle'); clearTimeout(idle); if (!v.paused) idle = window.setTimeout(() => root.classList.add('is-idle'), 2200); };
+
+    start.addEventListener('click', play);
+    toggle.addEventListener('click', flip);
+    v.addEventListener('click', flip);
+    v.addEventListener('play', () => { root.classList.add('is-playing'); toggle.setAttribute('aria-label', 'Pause'); wake(); });
+    v.addEventListener('pause', () => { root.classList.remove('is-playing'); toggle.setAttribute('aria-label', 'Play'); wake(); });
+    v.addEventListener('waiting', () => root.classList.add('is-waiting'));
+    v.addEventListener('playing', () => root.classList.remove('is-waiting'));
+    v.addEventListener('canplay', () => root.classList.remove('is-waiting'));
+    v.addEventListener('ended', () => { root.classList.remove('is-playing'); wake(); });
+    v.addEventListener('loadedmetadata', () => { dur.textContent = tc(v.duration); scrub.setAttribute('aria-valuemax', String(Math.round(v.duration))); });
+    const paint = () => {
+      const d = v.duration || 0, p = d ? v.currentTime / d : 0;
+      prog.style.transform = `scaleX(${p})`; head.style.left = `${p * 100}%`;
+      cur.textContent = tc(v.currentTime); scrub.setAttribute('aria-valuenow', String(Math.round(v.currentTime))); scrub.setAttribute('aria-valuetext', mmss(v.currentTime));
+      if (d && v.buffered.length) buf.style.transform = `scaleX(${v.buffered.end(v.buffered.length - 1) / d})`;
+    };
+    v.addEventListener('timeupdate', paint); v.addEventListener('progress', paint);
+
+    // scrubber: drag with mouse, pen or finger; arrow keys step 5s
+    const at = (e: PointerEvent) => { const r = scrub.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); };
+    let drag = false;
+    scrub.addEventListener('pointerdown', async (e) => { await load(); root.classList.add('is-started'); drag = true; scrub.setPointerCapture(e.pointerId); if (v.duration) v.currentTime = at(e) * v.duration; paint(); });
+    scrub.addEventListener('pointermove', (e) => {
+      const p = at(e); hov.style.left = `${p * 100}%`; hov.textContent = v.duration ? mmss(p * v.duration) : '';
+      if (drag && v.duration) { v.currentTime = p * v.duration; paint(); }
+    });
+    scrub.addEventListener('pointerup', () => (drag = false));
+    scrub.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); v.currentTime += e.key === 'ArrowRight' ? 5 : -5; } });
+
+    // sound
+    const paintVol = () => { const lv = v.muted ? 0 : v.volume; volFill.style.transform = `scaleX(${lv})`; vol.setAttribute('aria-valuenow', String(Math.round(lv * 100))); root.classList.toggle('is-muted', v.muted || v.volume === 0); mute.setAttribute('aria-label', v.muted ? 'Unmute' : 'Mute'); };
+    mute.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted && v.volume === 0) v.volume = .8; paintVol(); });
+    const setVol = (e: PointerEvent) => { const r = vol.getBoundingClientRect(); v.volume = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); v.muted = v.volume === 0; paintVol(); };
+    let vd = false;
+    vol.addEventListener('pointerdown', (e) => { vd = true; vol.setPointerCapture(e.pointerId); setVol(e); });
+    vol.addEventListener('pointermove', (e) => vd && setVol(e)); vol.addEventListener('pointerup', () => (vd = false));
+    vol.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); v.volume = Math.min(1, Math.max(0, v.volume + (e.key === 'ArrowRight' ? .1 : -.1))); v.muted = false; paintVol(); } });
+    v.addEventListener('volumechange', paintVol); paintVol();
+
+    // full screen (iOS Safari only allows it on the video element itself)
+    full.addEventListener('click', () => {
+      const vv = v as HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (root.requestFullscreen) root.requestFullscreen();
+      else vv.webkitEnterFullscreen?.();
+    });
+    document.addEventListener('fullscreenchange', () => { root.classList.toggle('is-full', document.fullscreenElement === root); full.textContent = document.fullscreenElement === root ? 'EXIT' : 'FULL'; });
+
+    // keyboard when the player has focus
+    root.addEventListener('keydown', (e) => {
+      if ((e.target as HTMLElement).closest('[role="slider"]') && /Arrow/.test(e.key)) return;
+      const k = e.key.toLowerCase();
+      if (k === ' ' || k === 'k') { if ((e.target as HTMLElement).tagName === 'BUTTON' && k === ' ') return; e.preventDefault(); flip(); }
+      else if (k === 'arrowright') v.currentTime += 5; else if (k === 'arrowleft') v.currentTime -= 5;
+      else if (k === 'm') mute.click(); else if (k === 'f') full.click();
+      wake();
+    });
+    root.addEventListener('pointermove', wake); root.addEventListener('focusin', wake);
+  };
+  const init = () => document.querySelectorAll<HTMLElement>('[data-syp]').forEach(setup);
+  document.addEventListener('astro:page-load', init); init();
+</script>
+
+<style is:global>
+  .syp { position: relative; aspect-ratio: 16 / 9; width: 100%; overflow: hidden; background: #000; color: #fff; font: 400 .625rem/1 var(--sy-font); letter-spacing: .14em; outline: none; }
+  .syp-v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; cursor: pointer; filter: brightness(.62); transition: filter .6s var(--sy-ease); }
+  .syp.is-started .syp-v { object-fit: contain; filter: none; }
+  .syp-hb { position: absolute; width: 18px; height: 18px; border: 0 solid #fff; z-index: 3; pointer-events: none; transition: opacity .3s; }
+  .syp-hb.tl { top: 14px; left: 14px; border-width: 1px 0 0 1px; } .syp-hb.tr { top: 14px; right: 14px; border-width: 1px 1px 0 0; }
+  .syp-hb.bl { bottom: 14px; left: 14px; border-width: 0 0 1px 1px; } .syp-hb.br { bottom: 14px; right: 14px; border-width: 0 1px 1px 0; }
+  .syp-start { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none; }
+  .syp-start .syb { pointer-events: auto; opacity: .85; background: rgba(0,0,0,.25); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  .syp-meta { position: absolute; left: 44px; right: 44px; bottom: 20px; z-index: 2; display: flex; justify-content: space-between; gap: 1rem; color: rgba(255,255,255,.6); pointer-events: none; text-transform: uppercase; }
+  .syp.is-started :is(.syp-start, .syp-meta) { display: none; }
+  .syp.is-started .syp-hb { opacity: 0; }
+
+  .syp-wait { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 2; display: none; align-items: center; gap: .6em; color: rgba(255,255,255,.75); pointer-events: none; }
+  .syp-wait i { width: .6em; height: 1em; background: #fff; animation: syp-blink 1.06s steps(1) infinite; }
+  .syp.is-waiting.is-started .syp-wait { display: flex; }
+  @keyframes syp-blink { 50% { opacity: 0; } }
+
+  /* control bar: one hairline row of terminal cells */
+  .syp-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: none; align-items: center; gap: 0; min-height: 44px; padding: 0 var(--sy-space-3); background: linear-gradient(transparent, rgba(0,0,0,.72)); transition: opacity .35s ease-out, transform .35s var(--sy-ease); }
+  .syp.is-started .syp-bar { display: flex; }
+  .syp.is-idle .syp-bar { opacity: 0; transform: translateY(6px); pointer-events: none; }
+  .syp.is-idle { cursor: none; }
+  .syp-b { all: unset; box-sizing: border-box; cursor: pointer; position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sy-space-3); color: rgba(255,255,255,.7); transition: color .2s; white-space: nowrap; }
+  .syp-b::after { content: ''; position: absolute; left: var(--sy-space-3); right: var(--sy-space-3); bottom: 12px; height: 1px; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform .3s var(--sy-ease); }
+  .syp-b:is(:hover, :focus-visible) { color: #fff; } .syp-b:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+  .syp-b:focus-visible, .syp-scrub:focus-visible, .syp-vol:focus-visible { outline: 1px solid #fff; outline-offset: -4px; }
+  .syp-i-pause, .syp.is-playing .syp-i-play { display: none; } .syp.is-playing .syp-i-pause { display: inline; }
+  .syp-i-mut, .syp.is-muted .syp-i-snd { display: none; } .syp.is-muted .syp-i-mut { display: inline; }
+  .syp-tc { padding: 0 var(--sy-space-3); color: rgba(255,255,255,.55); font-variant-numeric: tabular-nums; white-space: nowrap; } .syp-tc b { color: #fff; font-weight: 400; }
+  .syp-scrub { position: relative; flex: 1; height: 44px; margin: 0 var(--sy-space-2); cursor: pointer; touch-action: none; }
+  .syp-scrub::before, .syp-buf, .syp-prog { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; transform-origin: left; }
+  .syp-scrub::before { background: rgba(255,255,255,.2); }
+  .syp-buf { background: rgba(255,255,255,.35); transform: scaleX(0); }
+  .syp-prog { background: #fff; transform: scaleX(0); }
+  .syp-scrub:hover :is(.syp-buf, .syp-prog), .syp-scrub:hover::before { height: 3px; margin-top: -1px; }
+  .syp-head { position: absolute; top: 50%; left: 0; width: 1px; height: 12px; margin-top: -6px; background: #fff; }
+  .syp-hover { position: absolute; bottom: 30px; translate: -50% 0; padding: 3px 5px; background: #fff; color: #000; opacity: 0; pointer-events: none; transition: opacity .15s; font-variant-numeric: tabular-nums; }
+  .syp-scrub:hover .syp-hover:not(:empty) { opacity: 1; }
+  .syp-vol { position: relative; width: 64px; height: 44px; margin-right: var(--sy-space-2); cursor: pointer; touch-action: none; }
+  .syp-vol::before, .syp-vol i { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; transform-origin: left; }
+  .syp-vol::before { background: rgba(255,255,255,.2); } .syp-vol i { background: #fff; }
+  .syp.is-full { aspect-ratio: auto; } .syp.is-full .syp-v { object-fit: contain; }
+  @media (max-width: 767px) {
+    .syp-meta { left: 20px; right: 20px; } .syp-meta span:last-child { display: none; }
+    .syp-tc--dur, .syp-vol { display: none; } .syp-bar { padding: 0 var(--sy-space-1); }
+    .syp-start .syb { min-width: 12rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .syp-v, .syp-bar, .syp-b::after { transition: none; } .syp-wait i { animation: none; } }
+</style>

@@ -67,7 +67,8 @@ export default config({
         ),
         video: fields.object(
           {
-            bunnyVideoId: fields.text({ label: 'Bunny Stream video ID', description: 'Preferred. From Bunny Stream > Library > Video > Embed.' }),
+            bunnyVideoId: fields.text({ label: 'Bunny Stream video ID', description: 'Preferred. From Bunny Stream > Library > Video. Plays in the Stockyard player (needs the Bunny CDN hostname in Site settings).' }),
+            src: fields.text({ label: 'Direct video URL (optional)', description: 'An .m3u8 (HLS) or .mp4 URL. Overrides the Bunny ID. Leave empty normally.' }),
             vimeoId: fields.text({ label: 'Vimeo ID (legacy fallback)', description: 'Used only until the video is on Bunny.' }),
             durationSeconds: fields.integer({ label: 'Duration (seconds)', description: 'For Google video results.' }),
           },
@@ -105,6 +106,7 @@ export default config({
         showreelBunnyId: fields.text({ label: 'Main showreel – Bunny video ID' }),
         showreelVimeoId: fields.text({ label: 'Main showreel – Vimeo ID (fallback)', defaultValue: '1157343974' }),
         bunnyLibraryId: fields.text({ label: 'Bunny Stream library ID' }),
+        bunnyCdnHostname: fields.text({ label: 'Bunny Stream CDN hostname', description: 'Bunny Stream > Library > API > CDN Hostname, e.g. vz-xxxxxxxx-xxx.b-cdn.net. Used by the Stockyard player.' }),
         newsletterAction: fields.url({ label: 'Kit form action URL', description: 'Kit > Grow > Landing pages & forms > your form > Embed > HTML. Copy the form "action" URL.' }),
       },
     }),
