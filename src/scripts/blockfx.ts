@@ -9,9 +9,11 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function attach(el: HTMLElement) {
   if (el.dataset.blockfxReady) return; el.dataset.blockfxReady = '1';
-  const preset = el.dataset.blockfx || 'sq-centre';
+  // 'sy' = the locked Stockyard fill (Josiah 2026-12-17): stepped left-to-right sweep, 10px spacing, 60% brightness, blocks 20% smaller
+  const locked = el.dataset.blockfx === 'sy';
+  const preset = locked ? 'sq-sweep' : (el.dataset.blockfx || 'sq-centre');
   // optional tuning: data-blockfx-gap (grid spacing px), data-blockfx-alpha (brightness multiplier), data-blockfx-skip (share of empty cells)
-  const GAP = Number(el.dataset.blockfxGap) || 0, AM = Number(el.dataset.blockfxAlpha) || 1, SKIP = Number(el.dataset.blockfxSkip) || 0;
+  const GAP = Number(el.dataset.blockfxGap) || (locked ? 10 : 0), AM = Number(el.dataset.blockfxAlpha) || (locked ? .6 : 1), SKIP = Number(el.dataset.blockfxSkip) || 0, SZ = Number(el.dataset.blockfxSize) || (locked ? .8 : 1);
   const dots = preset.startsWith('dot');
   const cv = document.createElement('canvas'); cv.className = 'blockfx'; cv.setAttribute('aria-hidden', 'true');
   el.prepend(cv);
@@ -28,7 +30,7 @@ function attach(el: HTMLElement) {
       const z = preset === 'sq-depth' ? (Math.random() < .35 ? 1 : 0) : 0;   // 1 = near layer
       const roll = Math.random();
       // most cells tiny and very faint (the distance), a few larger and brighter
-      const s = (roll < .55 ? .18 + Math.random() * .2 : roll < .9 ? .4 + Math.random() * .25 : .7 + Math.random() * .25) * S * (z ? 1.15 : .85);
+      const s = (roll < .55 ? .18 + Math.random() * .2 : roll < .9 ? .4 + Math.random() * .25 : .7 + Math.random() * .25) * S * SZ * (z ? 1.15 : .85);
       let a = (roll < .55 ? .05 : roll < .9 ? .09 : .16) * (z ? 1.4 : 1) + Math.random() * .04;
       a *= AM;
       cells.push({ x, y, s, a, d: 0, z, j: Math.random() });
