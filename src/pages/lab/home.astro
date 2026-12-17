@@ -244,7 +244,8 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
       // ?intro (=1) edge wave with pop · ?intro=2 damped ripple · ?intro=3 soft diagonal sweep
       const v = Number((location.search.match(/intro=(\d)/) || [])[1] || 1);
       const vTag = loader.querySelector('.h-loader__v'); if (vTag) vTag.textContent = `VARIATION ${v}`;
-      const DOT_SCALE = 0.8; // every intro dot, same percentage (Josiah, 2026-12-17)
+      // every intro dot shrinks by the same percentage of the original size; &shrink=10|15|20|25 (default 20)
+      const DOT_SCALE = 1 - Number((location.search.match(/shrink=(\d+)/) || [])[1] ?? 20) / 100;
       const LG = LW < 768 ? 7 : 9, LROW = LG * .866, RMAX = LG * .46 * DOT_SCALE;
       const dots: { x: number; y: number; e: number; j: number }[] = [];
       for (let r = 0, y = LROW / 2; y < LH; r++, y += LROW)
@@ -345,7 +346,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
         const cur = box.querySelector<HTMLElement>('.h-type__cur')!;
         box.dataset.t = String(tv);
         box.style.top = `${LH / 2 - 16 + logoH / 2 + 44}px`;
-        if (vTag) vTag.textContent = `VARIATION ${v} · TYPE ${tv}`;
+        if (vTag) vTag.textContent = `VARIATION ${v} · TYPE ${tv} · DOTS -${Math.round((1 - DOT_SCALE) * 100)}%`;
         const parts = tv === 4 ? ['Welcome to the', ' Stockyard'] : ['WELCOME TO THE', ' STOCKYARD'];
         // anchor the line so the full sentence ends up centred and the block travels left to right
         const probe = document.createElement('span'); probe.textContent = parts.join(''); probe.style.cssText = 'visibility:hidden;position:absolute;white-space:pre';
