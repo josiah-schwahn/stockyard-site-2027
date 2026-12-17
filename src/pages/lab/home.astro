@@ -220,6 +220,19 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
         <ul class="sr-only">{services.map((x) => <li>{x.t}: {x.d}</li>)}</ul>
       </div>
 
+      <div class="sv sv--2 sv--7" data-sv="7" data-ticker aria-label="Services">
+        <div class="sv-track-wrap"><div class="sv-track">
+          {[0, 1].map((k) => services.map((x, i) => (
+            <span class="sv2-item" data-i={i} aria-hidden={k === 1 ? 'true' : undefined}><span class="sv-n">{pad(i + 1)}</span>{x.t}<i class="sv2-dot" aria-hidden="true"></i></span>
+          )))}
+        </div><span class="sv2-mark" aria-hidden="true"></span></div>
+        <div class="sv7-count" aria-hidden="true"><span class="sv4-num"><b class="sv2-num">01</b><span>/ {pad(services.length)}</span></span></div>
+        <div class="sv5-sub" aria-hidden="true"><div class="sv5-track">
+          {[0, 1].map(() => services.map((x, i) => x.d.replace(/\.$/, '').split(/, | and /).map((w) => <span class="sv5-w" data-i={i}>{w}</span>)))}
+        </div><span class="sv7-tick" aria-hidden="true"></span></div>
+        <ul class="sr-only">{services.map((x) => <li>{x.t}: {x.d}</li>)}</ul>
+      </div>
+
       <div class="sv sv--2 sv--6" data-sv="6" aria-label="Services">
         <div class="sv-track-wrap"><div class="sv-track sv6-track">
           {[0, 1, 2].map((k) => services.map((x, i) => (
@@ -390,7 +403,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
 
 
       /* ---------- services carousel variations ---------- */
-      const svq = (location.search.match(/svc=(\d)/) || [])[1] || '2';
+      const svq = (location.search.match(/svc=(\d)/) || [])[1] || '7';
       const SV = (window as any).__SV_DATA as { t: string; d: string }[];
       document.querySelectorAll<HTMLElement>('.sv').forEach((el) => el.classList.toggle('is-active', el.dataset.sv === svq));
       const sv2 = document.querySelector<HTMLElement>('[data-ticker].is-active');
@@ -1226,4 +1239,9 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   .sv6-d { text-align: left; }
   .sv6-cur { display: inline-block; width: .55em; height: 1em; margin-left: .15em; vertical-align: -.15em; background: #fff; animation: h-blink 1.06s steps(1) infinite; }
   @media (max-width: 767px) { .sv--4 .sv4-detail { grid-template-columns: 1fr; gap: var(--sy-space-3); } .sv2-item { font-size: var(--sy-fs-h3); } }
+
+  .sv7-count { display: flex; justify-content: center; position: relative; padding: var(--sy-space-2) 0 var(--sy-space-4); }
+  .sv7-count::before { content: ''; position: absolute; left: 50%; top: 0; height: var(--sy-space-2); width: 1px; background: rgba(255,255,255,.35); }
+  .sv--7 .sv4-num { padding-top: var(--sy-space-2); }
+  .sv--7 .sv5-sub { margin-top: 0; }
 </style>
