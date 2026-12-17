@@ -302,16 +302,31 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
       const fv = (location.search.match(/footer=(\d)/) || [])[1] || '5';
       const fh = (location.search.match(/fhover=(\d)/) || [])[1] || '1';
       document.querySelectorAll<HTMLElement>('.hf--5').forEach((f) => (f.dataset.fh = fh));
-      // fhover 4: labels decode through random glyphs on hover, then settle
-      if (fh === '4' && !reduce) {
-        const G = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#+*';
+      // fhover 4-6: labels decode on hover. Each letter keeps its own width (no jitter), cycles soft glyphs at low opacity,
+      // then resolves left to right with a short fade.
+      if (['4', '5', '6'].includes(fh) && !reduce) {
+        const G = '·:-_/\\|=+<>~^*';
         document.querySelectorAll<HTMLElement>('.hf--5 [data-scr]').forEach((a) => {
-          const l = a.querySelector<HTMLElement>('.hf5-l'); if (!l) return; const txt = l.textContent!; let raf = 0;
-          const go = () => { cancelAnimationFrame(raf); const t0 = performance.now();
-            const tick = (n: number) => { const k = Math.floor((n - t0) / 28);
-              l.textContent = txt.split('').map((c, i) => (i < k / 2 || c === ' ' || c === '[' || c === ']') ? c : G[Math.floor(Math.random() * G.length)]).join('');
-              if (k / 2 < txt.length) raf = requestAnimationFrame(tick); else l.textContent = txt; };
-            raf = requestAnimationFrame(tick); };
+          const l = a.querySelector<HTMLElement>('.hf5-l'); if (!l) return; const txt = l.textContent!;
+          l.setAttribute('aria-label', txt); l.textContent = '';
+          const cs = [...txt].map((c) => { const sp = document.createElement('span'); sp.className = 'hf5-ch'; sp.textContent = c; sp.setAttribute('aria-hidden', 'true'); l.appendChild(sp); return sp; });
+          requestAnimationFrame(() => cs.forEach((sp) => (sp.style.width = `${sp.getBoundingClientRect().width}px`)));
+          let raf = 0, last = 0;
+          const go = () => {
+            cancelAnimationFrame(raf); const t0 = performance.now(); last = 0;
+            const tick = (n: number) => {
+              const T = n - t0, swap = T - last > 55; if (swap) last = T; let done = true;
+              cs.forEach((sp, i) => {
+                const c = txt[i]; if (c === ' ' || c === '[' || c === ']') return;
+                const at = 90 + i * 26;
+                if (T < at) { done = false; if (swap) sp.textContent = G[Math.floor(Math.random() * G.length)]; sp.style.opacity = '.4'; }
+                else if (sp.textContent !== c) { sp.textContent = c; sp.style.opacity = '1'; }
+              });
+              if (!done) raf = requestAnimationFrame(tick);
+            };
+            cs.forEach((sp, i) => { if (!' []'.includes(txt[i])) { sp.textContent = G[Math.floor(Math.random() * G.length)]; sp.style.opacity = '.4'; } });
+            raf = requestAnimationFrame(tick);
+          };
           a.addEventListener('mouseenter', go); a.addEventListener('focus', go);
         });
       }
@@ -966,6 +981,22 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   [data-fh="4"] .hf5-list a:is(:hover, :focus-visible) .hf5-n { color: #fff; }
   [data-fh="4"] .hf5-icons a:hover { color: #fff; }
 
+
+  /* smooth decode letters (fhover 4-6) */
+  .hf5-l { white-space: nowrap; }
+  .hf5-ch { display: inline-block; text-align: center; transition: opacity .16s ease-out; }
+  /* hover 5 = 4 (underline + decode) + blinking block cursor; hover 6 = 4 + stepped white row fill */
+  :is([data-fh="5"], [data-fh="6"]) .hf5-list a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform .3s steps(6); }
+  :is([data-fh="5"], [data-fh="6"]) .hf5-list a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+  [data-fh="5"] :is(.hf5-list a, .hf5-form button):is(:hover, :focus-visible) { color: #fff; }
+  [data-fh="5"] .hf5-list a:is(:hover, :focus-visible) .hf5-n { color: #fff; }
+  [data-fh="5"] :is(.hf5-list a, .hf5-form button):is(:hover, :focus-visible) .hf5-l::after { content: ''; display: inline-block; width: .6em; height: 1em; background: #fff; margin-left: .35em; vertical-align: -.15em; animation: h-blink 1.06s steps(1) infinite; }
+  [data-fh="5"] .hf5-icons a:hover { color: #fff; }
+  [data-fh="5"] .hf5-icons a:hover::after { content: ''; position: absolute; left: 50%; bottom: 6px; width: 8px; height: 2px; margin-left: -4px; background: #fff; animation: h-blink 1.06s steps(1) infinite; }
+  [data-fh="6"] .hf5-list a::before, [data-fh="6"] .hf5-form button::before, [data-fh="6"] .hf5-icons a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #fff; clip-path: inset(0 100% 0 0); transition: clip-path .18s steps(3); }
+  [data-fh="6"] :is(.hf5-list a, .hf5-form button, .hf5-icons a):is(:hover, :focus-visible) { color: #000; transition: color 0s .06s; }
+  [data-fh="6"] :is(.hf5-list a, .hf5-form button, .hf5-icons a):is(:hover, :focus-visible)::before { clip-path: inset(0); }
+  [data-fh="6"] .hf5-list a:is(:hover, :focus-visible) :is(.hf5-n, .hf5-d) { color: rgba(0,0,0,.55); }
   @media (max-width: 900px) {
     .hf5-grid { grid-template-columns: 1fr; gap: var(--sy-space-7); }
     .hf5-base { grid-template-columns: 1fr auto; }
