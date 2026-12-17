@@ -30,8 +30,8 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   <!-- 2. Backdrop: hex dot field, dots scale up toward the edges and swell near the cursor -->
   <canvas class="h-dots" aria-hidden="true"></canvas>
 
-  <!-- 3. Header -->
-  <header class="h-nav">
+  <!-- 3. Header: four variations for review, picked with &header=1..4 (default 1) -->
+  <header class="h-nav h-nav--1" data-hv="1">
     <a href="/lab/home/" class="h-nav__logo" aria-label="Stockyard Studios home"><img src="/images/sy-mark-primary.png" alt="" width="709" height="88" /></a>
     <nav aria-label="Main" class="h-nav__links">
       <a href="#work"><span>01</span>Work</a>
@@ -40,9 +40,50 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
     </nav>
     <div class="h-nav__end">
       <span class="h-clock" title="Studio time, Bozeman MT">BZN <b class="h-clock__t">--:--</b></span>
-      <a class="h-btn h-btn--solid" href="/contact/">Start a project <Arrows class="is_90 h-btn__arrows" /></a>
+      <a class="h-btn h-btn--solid h-hide-sm" href="/contact/">Start a project <Arrows class="is_90 h-btn__arrows" /></a>
+      <button type="button" class="h-menubtn h-show-sm" data-menu aria-expanded="false">Menu<span class="h-blk"></span></button>
     </div>
   </header>
+
+  <header class="h-nav h-nav--2" data-hv="2">
+    <nav aria-label="Main" class="h2-side">
+      <a href="#work" class="h2-link">01 // Work</a>
+      <a href="/about/" class="h2-link">02 // Studio</a>
+    </nav>
+    <a href="/lab/home/" class="h-nav__logo h2-logo" aria-label="Stockyard Studios home"><img src="/images/sy-mark-primary.png" alt="" width="709" height="88" /></a>
+    <nav aria-label="Secondary" class="h2-side h2-side--r">
+      <a href="/contact/" class="h2-link">03 // Contact</a>
+      <a href="/contact/" class="h2-link h2-link--cta">Start a project</a>
+    </nav>
+    <button type="button" class="h-menubtn h-show-sm" data-menu aria-expanded="false">Menu<span class="h-blk"></span></button>
+  </header>
+
+  <header class="h-nav h-nav--3" data-hv="3">
+    <a href="/lab/home/" class="h-nav__logo" aria-label="Stockyard Studios home"><img src="/images/sy-mark-primary.png" alt="" width="709" height="88" /></a>
+    <span class="h3-mid">Boutique VFX studio · Bozeman, Montana</span>
+    <button type="button" class="h-menubtn h-menubtn--lg" data-menu aria-expanded="false">Menu<span class="h-blk"></span></button>
+  </header>
+
+  <header class="h-nav h-nav--4" data-hv="4">
+    <a href="/lab/home/" class="h4-cell h4-brand" aria-label="Stockyard Studios home">STOCKYARD STUDIOS</a>
+    <span class="h4-cell h4-dim h-hide-sm">45.6770° N 111.0429° W</span>
+    <nav aria-label="Main" class="h4-cell h4-links h-hide-sm">
+      <a href="#work">[ WORK ]</a><a href="/about/">[ STUDIO ]</a><a href="/contact/">[ CONTACT ]</a>
+    </nav>
+    <span class="h4-cell h4-dim h-hide-sm">BZN&nbsp;<b class="h-clock__t">--:--</b></span>
+    <button type="button" class="h4-cell h4-menu h-show-sm" data-menu aria-expanded="false">MENU<span class="h-blk"></span></button>
+  </header>
+
+  <!-- shared full-screen menu (all variations on phones, variation 3 everywhere) -->
+  <div class="h-menu" id="h-menu" hidden>
+    <nav aria-label="Menu" class="h-menu__links">
+      <a href="#work" data-close><span>01</span>Work</a>
+      <a href="/about/" data-close><span>02</span>Studio</a>
+      <a href="/contact/" data-close><span>03</span>Contact</a>
+      <a href="/contact/" data-close><span>04</span>Start a project</a>
+    </nav>
+    <div class="h-menu__foot"><a href="mailto:studio@stockyardvfx.com">studio@stockyardvfx.com</a><span>Bozeman, Montana · BZN <b class="h-clock__t">--:--</b></span></div>
+  </div>
 
   <main id="main" class="h-main">
     <h1 class="sr-only">Stockyard Studios: boutique VFX, CGI and animation studio in Bozeman, Montana</h1>
@@ -133,14 +174,32 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       /* ---------- clock ---------- */
-      const clock = document.querySelector('.h-clock__t');
-      const tick = () => clock && (clock.textContent = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Denver' }).format(new Date()));
+      const clocks = document.querySelectorAll('.h-clock__t');
+      const tick = () => { const t = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Denver' }).format(new Date()); clocks.forEach((c) => (c.textContent = t)); };
       tick(); setInterval(tick, 30000);
 
       /* ---------- header state ---------- */
-      const nav = document.querySelector('.h-nav');
-      const onScroll = () => nav?.classList.toggle('is-scrolled', scrollY > 24);
+      const hv = (location.search.match(/header=(\d)/) || [])[1] || '1';
+      const nav = document.querySelector<HTMLElement>(`.h-nav[data-hv="${hv}"]`) ?? document.querySelector<HTMLElement>('.h-nav')!;
+      nav.classList.add('is-active');
+      let lastY = scrollY;
+      const onScroll = () => {
+        nav.classList.toggle('is-scrolled', scrollY > 24);
+        if (hv === '4') nav.classList.toggle('is-hidden', scrollY > lastY && scrollY > 120);   // hides going down, returns going up
+        lastY = scrollY;
+      };
       onScroll(); addEventListener('scroll', onScroll, { passive: true });
+      const menu = document.querySelector<HTMLElement>('#h-menu')!;
+      const setMenu = (open: boolean) => {
+        menu.hidden = false;
+        requestAnimationFrame(() => menu.classList.toggle('is-open', open));
+        if (!open) setTimeout(() => { if (!menu.classList.contains('is-open')) menu.hidden = true; }, 400);
+        document.querySelectorAll('[data-menu]').forEach((b) => { b.setAttribute('aria-expanded', String(open)); b.firstChild!.textContent = open ? (hv === '4' ? 'CLOSE' : 'Close') : (hv === '4' ? 'MENU' : 'Menu'); });
+        body.classList.toggle('menu-open', open);
+      };
+      document.querySelectorAll('[data-menu]').forEach((b) => b.addEventListener('click', () => setMenu(!menu.classList.contains('is-open'))));
+      menu.querySelectorAll('[data-close]').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+      addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) setMenu(false); });
 
       /* ---------- dot field ---------- */
       const cv = document.querySelector<HTMLCanvasElement>('.h-dots')!;
@@ -231,7 +290,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
       /* ---------- entry animation ---------- */
       const loader = document.querySelector<HTMLElement>('.h-loader')!;
       const force = location.search.includes('intro');
-      if (reduce || (!force && sessionStorage.getItem('sy-intro'))) { loader.remove(); body.classList.add('is-in'); restart(); return; }
+      if (reduce || /skip/.test(location.search) || (!force && sessionStorage.getItem('sy-intro'))) { loader.remove(); body.classList.add('is-in'); restart(); return; }
       sessionStorage.setItem('sy-intro', '1');
       body.classList.add('is-loading');
       const lc = loader.querySelector<HTMLCanvasElement>('canvas')!;
@@ -449,6 +508,65 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   .h-nav__end { justify-self: end; display: flex; align-items: center; gap: var(--sy-space-5); }
   .h-clock { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); color: var(--sy-text-dim); }
   .h-clock b { color: #fff; font-weight: 400; }
+
+
+  /* ---------- header variations ---------- */
+  .h-nav[data-hv]:not(.is-active) { display: none; }
+  .h-show-sm { display: none !important; }
+  .h-blk { display: inline-block; width: .55em; height: 1em; background: currentColor; margin-left: .35em; vertical-align: -.12em; animation: h-blink 1.06s steps(1) infinite; }
+  .h-menubtn { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: var(--sy-tap); padding: 0 var(--sy-space-2); color: #fff; font: 400 var(--sy-fs-small)/1 var(--sy-font); letter-spacing: var(--sy-track-label); text-transform: uppercase; z-index: 60; position: relative; }
+  .h-menubtn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .h-menubtn--lg { font-size: var(--sy-fs-body); }
+  /* 2: centred logo, links split either side, brackets draw in on hover */
+  .h-nav--2 { grid-template-columns: 1fr auto 1fr; }
+  .h2-side { display: flex; gap: var(--sy-space-7); align-items: center; }
+  .h2-side--r { justify-content: flex-end; }
+  .h2-logo img { height: 22px; }
+  .h2-link { position: relative; color: #fff; text-decoration: none; font-size: var(--sy-fs-small); letter-spacing: var(--sy-track-button); text-transform: uppercase; padding: var(--sy-space-3) var(--sy-space-3); min-height: var(--sy-tap); display: inline-flex; align-items: center; }
+  .h2-link::before, .h2-link::after { content: ''; position: absolute; width: 7px; height: 7px; border: 0 solid #fff; opacity: 0; transition: opacity var(--sy-dur-fast), transform var(--sy-dur-base) var(--sy-ease); }
+  .h2-link::before { top: 4px; left: 0; border-width: 1px 0 0 1px; transform: translate(-6px, -6px); }
+  .h2-link::after { bottom: 4px; right: 0; border-width: 0 1px 1px 0; transform: translate(6px, 6px); }
+  .h2-link:hover::before, .h2-link:hover::after, .h2-link:focus-visible::before, .h2-link:focus-visible::after { opacity: 1; transform: none; }
+  .h2-link--cta { border: 1px solid #fff; padding: 0 var(--sy-space-5); transition: background-color var(--sy-dur-fast), color var(--sy-dur-fast); }
+  .h2-link--cta::before, .h2-link--cta::after { display: none; }
+  .h2-link--cta:hover, .h2-link--cta:focus-visible { background: #fff; color: #000; }
+  /* 3: logo + one line + Menu, everything lives in the full-screen menu */
+  .h-nav--3 { grid-template-columns: auto 1fr auto; }
+  .h3-mid { justify-self: center; font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); text-transform: uppercase; color: var(--sy-text-dim); }
+  /* 4: thin terminal bar, chunky inverted-block hover, hides on scroll down */
+  .h-nav--4 { grid-template-columns: auto 1fr auto auto; gap: 0; padding: 0; border-bottom: 1px solid var(--sy-line-soft); background: rgba(0,0,0,.85); backdrop-filter: blur(10px); transition: transform .35s var(--sy-ease); font: 400 var(--sy-fs-micro)/1 var(--sy-font); letter-spacing: var(--sy-track-label); }
+  .h-nav--4.is-hidden { transform: translateY(-100%); }
+  .h4-cell { display: flex; align-items: center; min-height: var(--sy-tap); padding: 0 var(--sy-space-5); border-right: 1px solid var(--sy-line-soft); color: #fff; text-decoration: none; }
+  .h4-cell:last-child { border-right: 0; }
+  .h4-brand { letter-spacing: .2em; }
+  .h4-dim { color: var(--sy-text-dim); } .h4-dim b { color: #fff; font-weight: 400; }
+  .h4-links { gap: var(--sy-space-2); justify-content: flex-end; }
+  .h4-links a { color: #fff; text-decoration: none; padding: var(--sy-space-2) var(--sy-space-2); position: relative; isolation: isolate; }
+  .h4-links a::before { content: ''; position: absolute; inset: 0; background: #fff; z-index: -1; clip-path: inset(0 100% 0 0); transition: clip-path .18s steps(3); }
+  .h4-links a:hover, .h4-links a:focus-visible { color: #000; transition: color 0s .06s; }
+  .h4-links a:hover::before, .h4-links a:focus-visible::before { clip-path: inset(0 0 0 0); }
+  .h4-menu { all: unset; cursor: pointer; display: flex; align-items: center; min-height: var(--sy-tap); padding: 0 var(--sy-space-5); color: #fff; z-index: 60; position: relative; }
+  /* shared menu overlay */
+  .h-menu { position: fixed; inset: 0; z-index: 50; background: #000; display: grid; grid-template-rows: 1fr auto; padding: calc(var(--sy-tap) + var(--sy-space-8)) var(--sy-gutter) var(--sy-space-7); opacity: 0; transition: opacity .25s ease-out; }
+  .h-menu[hidden] { display: none; }
+  .h-menu.is-open { opacity: 1; }
+  .h-menu__links { display: grid; align-content: center; gap: var(--sy-space-2); }
+  .h-menu__links a { color: #fff; text-decoration: none; font: 400 var(--sy-fs-display)/1.02 var(--sy-font); letter-spacing: -.02em; display: flex; align-items: baseline; gap: var(--sy-space-4); opacity: 0; transform: translateY(14px); transition: opacity .35s ease-out, transform .5s var(--sy-ease), padding-left .35s var(--sy-ease); }
+  .h-menu__links a span { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); color: var(--sy-text-dim); }
+  .h-menu.is-open .h-menu__links a { opacity: 1; transform: none; }
+  .h-menu.is-open .h-menu__links a:nth-child(2) { transition-delay: .05s; } .h-menu.is-open .h-menu__links a:nth-child(3) { transition-delay: .1s; } .h-menu.is-open .h-menu__links a:nth-child(4) { transition-delay: .15s; }
+  .h-menu__links a:hover, .h-menu__links a:focus-visible { padding-left: var(--sy-space-5); }
+  .h-menu__foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--sy-space-3); font-size: var(--sy-fs-small); color: var(--sy-text-dim); }
+  .h-menu__foot a { color: #fff; }
+  .menu-open .h-nav { z-index: 55; background: transparent; backdrop-filter: none; border-color: transparent; }
+  .menu-open { overflow: hidden; }
+  @media (max-width: 767px) {
+    .h-show-sm { display: inline-flex !important; } .h-hide-sm { display: none !important; }
+    .h-nav--2 { grid-template-columns: 1fr auto; } .h-nav--2 .h2-side { display: none; } .h2-logo { justify-self: start; }
+    .h-nav--3 .h3-mid { display: none; }
+    .h-nav.h-nav--4 { grid-template-columns: 1fr auto; } .h-nav.h-nav--3 { grid-template-columns: 1fr auto; }
+    .h-menu__links a { font-size: clamp(2.5rem, 12vw, 4rem); }
+  }
 
   /* ---------- buttons ---------- */
   .h-btn { --c: #fff; display: inline-flex; align-items: center; gap: var(--sy-space-3); min-height: var(--sy-tap); padding: 0 var(--sy-space-5); border: 1px solid var(--c); font: inherit; font-size: var(--sy-fs-small); letter-spacing: var(--sy-track-button); text-transform: uppercase; text-decoration: none; cursor: pointer; position: relative; isolation: isolate; overflow: hidden; transition: color var(--sy-dur-base) var(--sy-ease); }
