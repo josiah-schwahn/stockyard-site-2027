@@ -72,10 +72,9 @@ p { margin: 0; }
 
 /* ---------- marquee (scroll banner) ---------- */
 .showreel_scroll_banner_container.sy-marquee { background: transparent; padding: 1.1rem 0; gap: 0; justify-content: flex-start; }
-.section_showreel_scroll_banner { border-top: 1px solid rgba(255,255,255,.35); border-bottom: 1px solid rgba(255,255,255,.35); margin: 0 -3rem; color: #fff; }
+.section_showreel_scroll_banner { border-top: 1px solid rgba(255,255,255,.35); border-bottom: 1px solid rgba(255,255,255,.35); margin: 0 calc(var(--sy-gutter) * -1); color: #fff; }
 .sy-marquee__track { gap: 4.8rem; padding-right: 4.8rem; }
 @media (max-width: 767px) { .sy-marquee__track { gap: 2rem; padding-right: 2rem; } }
-@media (max-width: 479px) { .section_showreel_scroll_banner { margin: 0 -2rem; } }
 .sy-marquee { display: flex !important; width: max-content; animation: sy-marquee 40s linear infinite; }
 .sy-marquee__track { display: flex; flex: none; align-items: center; }
 .section_showreel_scroll_banner { overflow: hidden; }
@@ -286,3 +285,6 @@ html.sy-modal-open { overflow: hidden; }
   .contact_container.is_contact .link_no_styling { width: 100%; }
 }
 .sy-brand-logo { width: auto; max-height: 2.5rem; max-width: 8rem; object-fit: contain; }
+
+/* one side margin for every page, shared with the header (2026-12-17) */
+.main-wrapper { padding-left: var(--sy-gutter) !important; padding-right: var(--sy-gutter) !important; }

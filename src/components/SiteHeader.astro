@@ -1,0 +1,101 @@
+---
+// Site header (chosen 2026-12-17 from the /lab/home "header 4" study): thin terminal bar,
+// SY lettermark, Work / About / Contact, Bozeman time. Stepped white-block hover.
+// Hides on scroll down, returns on scroll up. Phones get a full-screen menu.
+// Side edges sit on --sy-gutter so they line up with page content.
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const links = [
+  { n: '01', label: 'Work', href: '/work/' },
+  { n: '02', label: 'About', href: '/about/' },
+  { n: '03', label: 'Contact', href: '/contact/' },
+];
+const isActive = (href: string) => {
+  const h = href.replace(/\/+$/, '');
+  return path === h || path.startsWith(h + '/');
+};
+---
+<header class="sh" data-sh>
+  <a href="/" class="sh-cell sh-brand" aria-label="Stockyard Studios home"><img src="/images/sy-mark-letter.png" alt="" width="558" height="166" /></a>
+  <span class="sh-cell sh-dim sh-hide-sm">45.6770° N 111.0429° W</span>
+  <nav aria-label="Main" class="sh-cell sh-links sh-hide-sm">
+    {links.map((l) => <a href={l.href} class:list={{ 'is-current': isActive(l.href) }} aria-current={isActive(l.href) ? 'page' : undefined}>[ {l.label.toUpperCase()} ]</a>)}
+  </nav>
+  <span class="sh-cell sh-dim sh-end sh-hide-sm">BZN&nbsp;<b data-sh-clock>--:--</b></span>
+  <button type="button" class="sh-cell sh-menubtn sh-show-sm" data-sh-menu aria-expanded="false" aria-controls="sh-menu"><span data-sh-label>MENU</span><span class="sh-blk"></span></button>
+</header>
+
+<div class="sh-menu" id="sh-menu" hidden>
+  <nav aria-label="Menu" class="sh-menu__links">
+    {links.map((l) => <a href={l.href} data-sh-close aria-current={isActive(l.href) ? 'page' : undefined}><span>{l.n}</span>{l.label}</a>)}
+  </nav>
+  <div class="sh-menu__foot"><a href="mailto:studio@stockyardvfx.com">studio@stockyardvfx.com</a><span>Bozeman, Montana · BZN <b data-sh-clock>--:--</b></span></div>
+</div>
+
+<script>
+  const init = () => {
+    const header = document.querySelector<HTMLElement>('[data-sh]');
+    if (!header || header.dataset.ready) return;
+    header.dataset.ready = '1';
+    const clocks = document.querySelectorAll('[data-sh-clock]');
+    const tick = () => { const t = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Denver' }).format(new Date()); clocks.forEach((c) => (c.textContent = t)); };
+    tick(); setInterval(tick, 30000);
+    let lastY = scrollY;
+    addEventListener('scroll', () => {
+      header.classList.toggle('is-hidden', scrollY > lastY && scrollY > 120 && !document.body.classList.contains('sh-open'));
+      lastY = scrollY;
+    }, { passive: true });
+    const menu = document.querySelector<HTMLElement>('#sh-menu')!;
+    const btn = header.querySelector<HTMLButtonElement>('[data-sh-menu]')!;
+    const label = btn.querySelector('[data-sh-label]')!;
+    const set = (open: boolean) => {
+      menu.hidden = false;
+      requestAnimationFrame(() => menu.classList.toggle('is-open', open));
+      if (!open) setTimeout(() => { if (!menu.classList.contains('is-open')) menu.hidden = true; }, 300);
+      btn.setAttribute('aria-expanded', String(open)); label.textContent = open ? 'CLOSE' : 'MENU';
+      document.body.classList.toggle('sh-open', open);
+    };
+    btn.addEventListener('click', () => set(!menu.classList.contains('is-open')));
+    menu.querySelectorAll('[data-sh-close]').forEach((a) => a.addEventListener('click', () => set(false)));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) set(false); });
+  };
+  document.addEventListener('astro:page-load', init);
+</script>
+
+<style is:global>
+  .sh { position: sticky; top: 0; z-index: 40; display: grid; grid-template-columns: auto 1fr auto auto; padding: 0 var(--sy-gutter); background: rgba(0, 0, 0, .85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--sy-line-soft); font: 400 var(--sy-fs-micro)/1 var(--sy-font); letter-spacing: var(--sy-track-label); color: #fff; transition: transform .35s var(--sy-ease); }
+  .sh.is-hidden { transform: translateY(-100%); }
+  .sh-cell { display: flex; align-items: center; min-height: var(--sy-tap); padding: 0 var(--sy-space-5); border-right: 1px solid var(--sy-line-soft); color: #fff; text-decoration: none; }
+  .sh-cell:first-child { padding-left: 0; }
+  .sh-end, .sh-menubtn { padding-right: 0; border-right: 0; }
+  .sh-brand img { height: 20px; width: auto; display: block; }
+  .sh-dim { color: var(--sy-text-dim); } .sh-dim b { color: #fff; font-weight: 400; }
+  .sh-links { gap: var(--sy-space-2); justify-content: flex-end; }
+  .sh-links a { position: relative; isolation: isolate; color: #fff; text-decoration: none; padding: var(--sy-space-2); }
+  .sh-links a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #fff; clip-path: inset(0 100% 0 0); transition: clip-path .18s steps(3); }
+  .sh-links a:hover, .sh-links a:focus-visible, .sh-links a.is-current { color: #000; transition: color 0s .06s; }
+  .sh-links a:hover::before, .sh-links a:focus-visible::before, .sh-links a.is-current::before { clip-path: inset(0); }
+  .sh-links a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .sh-show-sm { display: none !important; }
+  .sh-menubtn { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; min-height: var(--sy-tap); color: #fff; font: inherit; letter-spacing: inherit; position: relative; z-index: 60; }
+  .sh-blk { display: inline-block; width: .55em; height: 1em; background: currentColor; margin-left: .35em; animation: sh-blink 1.06s steps(1) infinite; }
+  @keyframes sh-blink { 50% { opacity: 0; } }
+  .sh-menu { position: fixed; inset: 0; z-index: 35; background: #000; display: grid; grid-template-rows: 1fr auto; padding: calc(var(--sy-tap) + var(--sy-space-8)) var(--sy-gutter) var(--sy-space-7); opacity: 0; transition: opacity .25s ease-out; }
+  .sh-menu[hidden] { display: none; }
+  .sh-menu.is-open { opacity: 1; }
+  .sh-menu__links { display: grid; align-content: center; gap: var(--sy-space-2); }
+  .sh-menu__links a { color: #fff; text-decoration: none; font: 400 clamp(2.5rem, 12vw, 6rem)/1.02 var(--sy-font); letter-spacing: -.02em; display: flex; align-items: baseline; gap: var(--sy-space-4); opacity: 0; transform: translateY(14px); transition: opacity .35s ease-out, transform .5s var(--sy-ease), padding-left .35s var(--sy-ease); }
+  .sh-menu__links a span { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); color: var(--sy-text-dim); }
+  .sh-menu.is-open .sh-menu__links a { opacity: 1; transform: none; }
+  .sh-menu.is-open .sh-menu__links a:nth-child(2) { transition-delay: .05s; } .sh-menu.is-open .sh-menu__links a:nth-child(3) { transition-delay: .1s; }
+  .sh-menu__links a:hover, .sh-menu__links a:focus-visible { padding-left: var(--sy-space-5); }
+  .sh-menu__foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--sy-space-3); font-size: var(--sy-fs-small); color: var(--sy-text-dim); }
+  .sh-menu__foot a { color: #fff; }
+  body.sh-open { overflow: hidden; }
+  body.sh-open .sh { background: transparent; backdrop-filter: none; border-color: transparent; }
+  @media (max-width: 767px) {
+    .sh { grid-template-columns: 1fr auto; }
+    .sh-show-sm { display: flex !important; } .sh-hide-sm { display: none !important; }
+    .sh-brand { border-right: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sh, .sh-links a::before, .sh-menu, .sh-menu__links a { transition: none; } .sh-blk { animation: none; } }
+</style>

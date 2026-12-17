@@ -1,6 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import Nav from '../components/Nav.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 import Footer from '../components/Footer.astro';
 import VideoModal from '../components/VideoModal.astro';
 import { SITE } from '../lib/site';
@@ -118,7 +118,7 @@ const graph = [org, website, ...crumbs, ...jsonLd];
   </head>
   <body class={bodyClass}>
     <a class="sr-only sy-skip" href="#main">Skip to content</a>
-    {chrome && <Nav />}
+    {chrome && <SiteHeader />}
     <slot name="hero" />
     {chrome ? <div class="main-wrapper"><slot /><Footer /></div> : <slot />}
     <VideoModal />
