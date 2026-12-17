@@ -65,12 +65,12 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   </header>
 
   <header class="h-nav h-nav--4" data-hv="4">
-    <a href="/lab/home/" class="h4-cell h4-brand" aria-label="Stockyard Studios home">STOCKYARD STUDIOS</a>
+    <a href="/lab/home/" class="h4-cell h4-brand" aria-label="Stockyard Studios home"><img src="/images/sy-mark-letter.png" alt="" width="558" height="166" /></a>
     <span class="h4-cell h4-dim h-hide-sm">45.6770° N 111.0429° W</span>
     <nav aria-label="Main" class="h4-cell h4-links h-hide-sm">
-      <a href="#work">[ WORK ]</a><a href="/about/">[ STUDIO ]</a><a href="/contact/">[ CONTACT ]</a>
+      <a href="#work">[ WORK ]</a><a href="/about/">[ ABOUT ]</a><a href="/contact/">[ CONTACT ]</a>
     </nav>
-    <span class="h4-cell h4-dim h-hide-sm">BZN&nbsp;<b class="h-clock__t">--:--</b></span>
+    <span class="h4-cell h4-dim h4-end h-hide-sm">BZN&nbsp;<b class="h-clock__t">--:--</b></span>
     <button type="button" class="h4-cell h4-menu h-show-sm" data-menu aria-expanded="false">MENU<span class="h-blk"></span></button>
   </header>
 
@@ -78,9 +78,8 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   <div class="h-menu" id="h-menu" hidden>
     <nav aria-label="Menu" class="h-menu__links">
       <a href="#work" data-close><span>01</span>Work</a>
-      <a href="/about/" data-close><span>02</span>Studio</a>
+      <a href="/about/" data-close><span>02</span>About</a>
       <a href="/contact/" data-close><span>03</span>Contact</a>
-      <a href="/contact/" data-close><span>04</span>Start a project</a>
     </nav>
     <div class="h-menu__foot"><a href="mailto:studio@stockyardvfx.com">studio@stockyardvfx.com</a><span>Bozeman, Montana · BZN <b class="h-clock__t">--:--</b></span></div>
   </div>
@@ -179,7 +178,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
       tick(); setInterval(tick, 30000);
 
       /* ---------- header state ---------- */
-      const hv = (location.search.match(/header=(\d)/) || [])[1] || '1';
+      const hv = (location.search.match(/header=(\d)/) || [])[1] || '4'; // header 4 chosen (2026-12-17)
       const nav = document.querySelector<HTMLElement>(`.h-nav[data-hv="${hv}"]`) ?? document.querySelector<HTMLElement>('.h-nav')!;
       nav.classList.add('is-active');
       let lastY = scrollY;
@@ -534,10 +533,13 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   .h-nav--3 { grid-template-columns: auto 1fr auto; }
   .h3-mid { justify-self: center; font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); text-transform: uppercase; color: var(--sy-text-dim); }
   /* 4: thin terminal bar, chunky inverted-block hover, hides on scroll down */
-  .h-nav--4 { grid-template-columns: auto 1fr auto auto; gap: 0; padding: 0; border-bottom: 1px solid var(--sy-line-soft); background: rgba(0,0,0,.85); backdrop-filter: blur(10px); transition: transform .35s var(--sy-ease); font: 400 var(--sy-fs-micro)/1 var(--sy-font); letter-spacing: var(--sy-track-label); }
+  .h-nav--4 { grid-template-columns: auto 1fr auto auto; gap: 0; padding: 0 var(--sy-gutter); border-bottom: 1px solid var(--sy-line-soft); background: rgba(0,0,0,.85); backdrop-filter: blur(10px); transition: transform .35s var(--sy-ease); font: 400 var(--sy-fs-micro)/1 var(--sy-font); letter-spacing: var(--sy-track-label); }
   .h-nav--4.is-hidden { transform: translateY(-100%); }
   .h4-cell { display: flex; align-items: center; min-height: var(--sy-tap); padding: 0 var(--sy-space-5); border-right: 1px solid var(--sy-line-soft); color: #fff; text-decoration: none; }
-  .h4-cell:last-child { border-right: 0; }
+  .h4-cell:last-child { border-right: 0; padding-right: 0; }
+  .h4-cell:first-child { padding-left: 0; }
+  .h4-end { padding-right: 0; border-right: 0; }
+  .h4-brand img { height: 20px; width: auto; display: block; }
   .h4-brand { letter-spacing: .2em; }
   .h4-dim { color: var(--sy-text-dim); } .h4-dim b { color: #fff; font-weight: 400; }
   .h4-links { gap: var(--sy-space-2); justify-content: flex-end; }
@@ -587,7 +589,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
   .is-paused .h-round .i-pause { display: none; } .is-paused .h-round .i-play { display: block; }
 
   /* ---------- featured carousel ---------- */
-  .h-feature { padding: var(--sy-space-4) var(--sy-gutter) 0; }
+  .h-feature { padding: var(--sy-gutter) var(--sy-gutter) 0; }
   .h-stage { position: relative; height: clamp(520px, calc(100svh - 260px), 860px); overflow: hidden; background: #050505; }
   .h-slide { position: absolute; inset: 0; visibility: hidden; opacity: 0; transition: opacity .9s var(--sy-ease), visibility 0s .9s; }
   .h-slide.is-on { visibility: visible; opacity: 1; transition: opacity .9s var(--sy-ease); z-index: 1; }
@@ -677,7 +679,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
     .h-nav { grid-template-columns: auto 1fr; } .h-nav__links { display: none; }
     .h-nav__end .h-btn { padding: 0 var(--sy-space-4); font-size: var(--sy-fs-micro); }
     .h-nav__end .h-btn__arrows { display: none; }
-    .h-feature { padding: var(--sy-space-2) var(--sy-space-3) 0; }
+    .h-feature { padding: var(--sy-gutter) var(--sy-gutter) 0; }
     .h-stage { height: 82svh; min-height: 560px; }
     .h-slide__media::after { background: linear-gradient(0deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.6) 45%, rgba(0,0,0,.15) 80%); }
     .h-slide__body { top: auto; bottom: 110px; translate: none; left: var(--sy-space-5); right: var(--sy-space-5); }
