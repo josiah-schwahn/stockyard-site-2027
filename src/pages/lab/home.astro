@@ -245,7 +245,8 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
       const v = Number((location.search.match(/intro=(\d)/) || [])[1] || 1);
       const vTag = loader.querySelector('.h-loader__v'); if (vTag) vTag.textContent = `VARIATION ${v}`;
       // every intro dot shrinks by the same percentage of the original size; &shrink=10|15|20|25 (default 20)
-      const DOT_SCALE = 1 - Number((location.search.match(/shrink=(\d+)/) || [])[1] ?? 20) / 100;
+      const alive = Number((location.search.match(/alive=(\d)/) || [])[1] ?? 1);
+      const DOT_SCALE = 1 - Number((location.search.match(/shrink=(\d+)/) || [])[1] ?? 15) / 100;
       const LG = LW < 768 ? 7 : 9, LROW = LG * .866, RMAX = LG * .46 * DOT_SCALE;
       const dots: { x: number; y: number; e: number; j: number }[] = [];
       for (let r = 0, y = LROW / 2; y < LH; r++, y += LROW)
@@ -325,7 +326,13 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
             if (V.breathe && !exit) {
               // slow breath once a dot has settled: a gentle swell that ripples out from the logo's centre
               const settled = clamp((u - .8) / .2);
-              size *= 1 + V.breathe * settled * Math.sin(((now - t0) / 2600) * 6.283 - centreOut(d, dims) * 2.4 + d.j * .5);
+              const T = (now - t0) / 1000, c = centreOut(d, dims);
+              let b = V.breathe * Math.sin((T / 2.6) * 6.283 - c * 2.4 + d.j * .5);
+              // &alive=1..3 adds more life on top of the base breath (0 = original)
+              if (alive >= 1) b = .16 * Math.sin((T / 2.6) * 6.283 - c * 2.4 + d.j * .5) + .05 * Math.sin((T / 4.1) * 6.283 + d.x * .004);
+              if (alive >= 2) b += .05 * Math.sin((T / 3.3) * 6.283 + d.x * .018 - d.y * .011);
+              if (alive >= 3) b += .05 * Math.sin((T / 1.7) * 6.283 + d.j * 6.283) + .04 * Math.sin(d.x * .03 + Math.sin(T * .9 + d.y * .02) * 2);
+              size *= 1 + settled * b;
             }
             if (size < .04) continue;
             lx.globalAlpha = Math.min(1, .18 + size * 1.1) * (exit ? 1 - u * .6 : 1);
@@ -346,7 +353,7 @@ const disc = (d: string[]) => d.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' / '
         const cur = box.querySelector<HTMLElement>('.h-type__cur')!;
         box.dataset.t = String(tv);
         box.style.top = `${LH / 2 - 16 + logoH / 2 + 44}px`;
-        if (vTag) vTag.textContent = `VARIATION ${v} · TYPE ${tv} · DOTS -${Math.round((1 - DOT_SCALE) * 100)}%`;
+        if (vTag) vTag.textContent = `VARIATION ${v} · TYPE ${tv} · DOTS -${Math.round((1 - DOT_SCALE) * 100)}% · ALIVE ${alive}`;
         const parts = tv === 4 ? ['Welcome to the', ' Stockyard'] : ['WELCOME TO THE', ' STOCKYARD'];
         // anchor the line so the full sentence ends up centred and the block travels left to right
         const probe = document.createElement('span'); probe.textContent = parts.join(''); probe.style.cssText = 'visibility:hidden;position:absolute;white-space:pre';
