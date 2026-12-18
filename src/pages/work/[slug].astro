@@ -1,24 +1,13 @@
 ---
-import Base from '../../layouts/Base.astro';
-import Arrows from '../../components/Arrows.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
-import { Image, getImage } from 'astro:assets';
-import { render } from 'astro:content';
-import { getProjects } from '../../lib/projects';
+// Live project page (new design, promoted from /lab/work/<project> on 2026-12-18). SEO from the previous version.
+import ProjectView from '../../views/ProjectView.astro';
+import { getImage } from 'astro:assets';
+import { projectPaths } from '../../lib/projectPaths';
 import { embedUrl } from '../../lib/video';
 import { SITE, DISCIPLINE_LABELS } from '../../lib/site';
-
-export async function getStaticPaths() {
-  const projects = await getProjects();
-  return projects.map((project, i) => ({
-    params: { slug: project.id },
-    props: { project, more: [1, 2, 3].map((k) => projects[(i + k) % projects.length]).filter((p) => p.id !== project.id) },
-  }));
-}
-const { project, more } = Astro.props;
+export const getStaticPaths = projectPaths;
+const { project } = Astro.props;
 const p = project.data;
-const { Content } = await render(project);
-const hasCaseStudy = Boolean(project.body && project.body.trim());
 const video = embedUrl(p.video);
 const label = `${p.brand} – ${p.title}`;
 const alt = p.thumbnailAlt || label;
@@ -60,121 +49,12 @@ const videoLd = video
       publisher: { '@id': `${SITE.url}/#studio` },
     }
   : null;
+const seo = {
+  title: p.seoTitle || `${p.brand} ${p.title} – ${disciplines.slice(0, 2).join(' & ')}`,
+  description: description.slice(0, 300),
+  image: ogImage, imageAlt: alt, type: video ? 'video.other' : 'article',
+  breadcrumbs: [{ name: 'Work', path: '/work/' }, { name: label, path: `/work/${project.id}/` }],
+  jsonLd: [work, ...(videoLd ? [videoLd] : [])],
+};
 ---
-<Base
-  title={p.seoTitle || `${p.brand} ${p.title} – ${disciplines.slice(0, 2).join(' & ')}`}
-  description={description.slice(0, 300)}
-  image={ogImage}
-  imageAlt={alt}
-  type={video ? 'video.other' : 'article'}
-  breadcrumbs={[{ name: 'Work', path: '/work/' }, { name: label, path: `/work/${project.id}/` }]}
-  jsonLd={[work, ...(videoLd ? [videoLd] : [])]}
->
-  <main id="main" class="sy-page sy-project">
-    <div class="section_return_button">
-      <div class="padding-global padding-section-small">
-        <div class="container-large">
-          <div class="return_button_container">
-            <a href="/work/" class="link_wrapper no-underline-link w-inline-block">
-              <span class="button_full_page sy-cta"><Arrows class="is_90 is_return" /><span class="button_full_page_text">PROJECT PAGE</span><Arrows class="is_90 is_return" /></span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <section class="section_project_player" aria-label="Video">
-      <div class="padding-global">
-        <div class="container-large">
-          <div class="project_player_container">
-            <div class="player_container sy-player" role={video ? 'button' : undefined} tabindex={video ? 0 : undefined} data-video={video || undefined} data-video-title={label} aria-label={video ? `Play ${label}` : undefined} transition:name={`thumb-${project.id}`}>
-              {p.thumbnail ? (
-                <Image src={p.thumbnail} alt={alt} widths={[800, 1280, 1920]} sizes="(max-width: 1440px) 100vw, 1440px" class="project_image_thumbnail" loading="eager" fetchpriority="high" />
-              ) : (
-                <img src="/images/VFX_IMG.webp" alt="" class="project_image_thumbnail" width="1920" height="1080" />
-              )}
-              {video && (
-                <>
-                  <div class="button_project_play_container"><div class="project_play_border"></div></div>
-                  <img src="/images/mdi_play-1.svg" alt="" class="project_play_svg" />
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section_project_info" aria-labelledby="project-h">
-      <div class="padding-global">
-        <div class="container-large">
-          <div class="project_info_container">
-            <div class="spacer-medium"></div>
-            <div class="project_title_container" data-reveal>
-              <div class="project_text_container">
-                {p.brandLogo
-                  ? <img src={p.brandLogo.src} alt={`${p.brand} logo`} class="project_image sy-brand-logo" width={p.brandLogo.width} height={p.brandLogo.height} />
-                  : <img src="/images/STOCKYARD_LOGO_SY_white.png" alt="" class="project_image" width="558" height="558" />}
-                <h1 class="project_title_text_container" id="project-h">
-                  <span class="project_client">{p.brand}</span>
-                  <span class="project_" aria-hidden="true">|</span>
-                  <span class="project_title">{p.title}</span>
-                </h1>
-              </div>
-              <ul class="category_tag_container" aria-label="Disciplines">
-                {p.disciplines.map((d) => <li><a class="category_tag" href={`/work/?d=${d}`}>{DISCIPLINE_LABELS[d] ?? d}</a></li>)}
-              </ul>
-            </div>
-            <div class="spacer-medium"></div>
-            <div class="project_description_container" data-reveal>
-              {p.summary && <p class="project_description">{p.summary}</p>}
-              <p class="project_description sy-meta">
-                {p.client && <>Client: {p.client} · </>}{p.year && <>{p.year} · </>}Stockyard Studios, Bozeman MT
-              </p>
-            </div>
-            <div class="spacer-medium"></div>
-            {p.credits.length > 0 && (
-              <details class="credit_container sy-credits" data-reveal>
-                <summary class="faq6_question">
-                  <span class="credits_link">VIEW CREDITS LIST</span>
-                  <span class="sy-credits__icon" aria-hidden="true">+</span>
-                </summary>
-                <dl class="sy-credits__list">
-                  {p.client && <div><dt class="client_credit_text">CLIENT:</dt><dd class="credits_paragraph">{p.client}</dd></div>}
-                  <div><dt class="client_credit_text">BRAND:</dt><dd class="credits_paragraph">{p.brand}</dd></div>
-                  {p.credits.map((c) => <div><dt class="client_credit_text">{c.role.toUpperCase()}:</dt><dd class="credits_paragraph">{c.name}</dd></div>)}
-                </dl>
-              </details>
-            )}
-            {p.stills.length > 0 && (
-              <div class="sy-stills">
-                {p.stills.map((s, i) => s.image && <Image src={s.image} alt={s.alt || `${label} still ${i + 1}`} widths={[600, 1200]} sizes="(max-width: 767px) 100vw, 50vw" data-reveal style={`--i:${i % 4}`} />)}
-              </div>
-            )}
-            {hasCaseStudy && (
-              <article class="sy-casestudy" data-reveal>
-                <h2 class="credits_link">CASE STUDY</h2>
-                <Content />
-              </article>
-            )}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="more_projects_container" aria-labelledby="more-h">
-      <div class="container-large">
-        <div class="padding-global padding-section-medium">
-          <div class="more_projects_container">
-            <h2 class="more_projects_text" id="more-h">MORE PROJECTS</h2>
-          </div>
-          <div class="more_projects_div_line sy-line"></div>
-          <div class="spacer-medium"></div>
-          <div class="collection-list sy-more">
-            {more.map((m, i) => <ProjectCard project={m} index={i} />)}
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-</Base>
+<ProjectView {...Astro.props} seo={seo} />

@@ -1,62 +1,21 @@
 ---
-import Base from '../../layouts/Base.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
+// Live Work page (new design, promoted from /lab/work on 2026-12-18).
+import WorkView from '../../views/WorkView.astro';
 import { getProjects } from '../../lib/projects';
-import { SITE, DISCIPLINE_LABELS } from '../../lib/site';
-
+import { SITE } from '../../lib/site';
 const projects = await getProjects();
-const used = new Set(projects.flatMap((p) => p.data.disciplines));
-const order = ['cg', 'vfx', 'gfx', 'post', 'cleanup', 'design', 'animation', 'onset'];
-const filters = order.filter((d) => used.has(d));
-
 const listLd = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
   name: 'Stockyard Studios – VFX, CGI & animation projects',
   url: `${SITE.url}/work/`,
   about: { '@id': `${SITE.url}/#studio` },
-  mainEntity: {
-    '@type': 'ItemList',
-    itemListElement: projects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}/work/${p.id}/`, name: `${p.data.brand} – ${p.data.title}` })),
-  },
+  mainEntity: { '@type': 'ItemList', itemListElement: projects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}/work/${p.id}/`, name: `${p.data.brand} – ${p.data.title}` })) },
 };
 ---
-<Base
-  title="Work – VFX, CGI & Animation Projects"
-  description={`Selected VFX, CGI, motion graphics and post-production projects by Stockyard Studios for brands like ${[...new Set(projects.map((p) => p.data.brand))].slice(0, 6).join(', ')} and more.`}
-  breadcrumbs={[{ name: 'Work', path: '/work/' }]}
-  jsonLd={[listLd]}
->
-  <main id="main" class="sy_work_wrapper">
-    <div class="section_work_filters">
-      <div class="padding-global padding-section-small">
-        <div class="container-large">
-          <h1 class="sr-only">Stockyard Studios projects: VFX, CGI and animation work</h1>
-          <div class="work_filters_container">
-            <div class="filter_form_container" role="group" aria-label="Filter projects by discipline" data-work-filter>
-              <button type="button" class="filter_radio-group radio-button-label" data-filter="all" aria-pressed="true">ALL</button>
-              {filters.map((d) => (
-                <button type="button" class="filter_radio-group radio-button-label" data-filter={d} aria-pressed="false">{DISCIPLINE_LABELS[d]}</button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <section class="section_work_grid" aria-label="Projects">
-      <div class="padding-global">
-        <div class="container-large">
-          <div class="work_grid_section">
-            <div class="collection-list-wrapper">
-              <div class="collection-list">
-                {projects.map((p, i) => <ProjectCard project={p} index={i} eager={i < 4} />)}
-              </div>
-              <p class="sy-empty" data-work-empty hidden>No projects in this category yet.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <div class="section_divider"><div class="padding-global padding-section-medium"><div class="container-large"><div class="full_line_divider sy-line" data-reveal></div></div></div></div>
-  </main>
-</Base>
+<WorkView seo={{
+  title: 'Work – VFX, CGI & Animation Projects',
+  description: `Studio work: VFX, CGI, motion graphics and post-production by Stockyard Studios for brands like ${[...new Set(projects.map((p) => p.data.brand))].slice(0, 6).join(', ')} and more.`,
+  breadcrumbs: [{ name: 'Work', path: '/work/' }],
+  jsonLd: [listLd],
+}} />

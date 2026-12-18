@@ -5,17 +5,18 @@
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import SyButton from '../SyButton.astro';
-interface Props { src: string; poster?: ImageMetadata; title: string; num?: string; label?: string; demo?: boolean }
-const { src, poster, title, num = '01', label = '', demo = false } = Astro.props;
+// embed: a legacy player URL (Vimeo) used only while a film has no stream yet; it opens inside the same frame.
+interface Props { src: string; embed?: string; poster?: ImageMetadata; title: string; num?: string; label?: string; demo?: boolean }
+const { src, embed = '', poster, title, num = '01', label = '', demo = false } = Astro.props;
 const posterUrl = poster ? (await getImage({ src: poster, width: 1920, format: 'webp' })).src : '/images/VFX_IMG.webp';
 ---
-<div class="syp" data-syp data-src={src} tabindex="-1" aria-label={`${title} video player`} role="region">
+<div class="syp" data-syp data-src={src || undefined} data-embed={embed || undefined} tabindex="-1" aria-label={`${title} video player`} role="region">
   <video class="syp-v" playsinline preload="none" poster={posterUrl} aria-label={title}></video>
   <span class="syp-hb tl"></span><span class="syp-hb tr"></span><span class="syp-hb bl"></span><span class="syp-hb br"></span>
 
-  <div class="syp-start">
+  {(src || embed) && <div class="syp-start">
     <SyButton label="Play film" num={num} icon="play" enter={demo ? 'DEMO STREAM' : 'FILM'} data-syp-start aria-label={`Play ${title}`} />
-  </div>
+  </div>}
   <div class="syp-meta" aria-hidden="true"><span>{label}</span><span>{demo ? 'DEMO STREAM · BUNNY NOT CONNECTED' : 'STOCKYARD STUDIOS'}</span></div>
   <div class="syp-wait" aria-hidden="true"><span>LOADING</span><i></i></div>
 
@@ -42,10 +43,19 @@ const posterUrl = poster ? (await getImage({ src: poster, width: 1920, format: '
     if (root.dataset.ready) return; root.dataset.ready = '1';
     const v = root.querySelector<HTMLVideoElement>('video')!, src = root.dataset.src || '';
     const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
-    const start = $<HTMLElement>('[data-syp-start]'), toggle = $<HTMLButtonElement>('[data-syp-toggle]'), mute = $<HTMLButtonElement>('[data-syp-mute]'), full = $<HTMLButtonElement>('[data-syp-full]');
+    const start = root.querySelector<HTMLElement>('[data-syp-start]'), toggle = $<HTMLButtonElement>('[data-syp-toggle]'), mute = $<HTMLButtonElement>('[data-syp-mute]'), full = $<HTMLButtonElement>('[data-syp-full]');
     const scrub = $<HTMLElement>('[data-syp-scrub]'), prog = $<HTMLElement>('[data-syp-prog]'), head = $<HTMLElement>('[data-syp-head]'), buf = $<HTMLElement>('[data-syp-buf]'), hov = $<HTMLElement>('[data-syp-hover]');
     const cur = $<HTMLElement>('[data-syp-cur]'), dur = $<HTMLElement>('[data-syp-dur]'), vol = $<HTMLElement>('[data-syp-vol]'), volFill = $<HTMLElement>('[data-syp-volfill]');
     let loaded = false, idle = 0;
+    const embed = root.dataset.embed;
+    if (!src) {
+      if (embed && start) start.addEventListener('click', () => {
+        const f = document.createElement('iframe'); f.src = embed; f.title = start.getAttribute('aria-label') || 'Film';
+        f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.className = 'syp-frame';
+        root.appendChild(f); root.classList.add('is-embed'); f.focus();
+      });
+      return;
+    }
 
     const load = async () => {
       if (loaded || !src) return; loaded = true;
@@ -59,7 +69,7 @@ const posterUrl = poster ? (await getImage({ src: poster, width: 1920, format: '
     const flip = () => (v.paused ? play() : v.pause());
     const wake = () => { root.classList.remove('is-idle'); clearTimeout(idle); if (!v.paused) idle = window.setTimeout(() => root.classList.add('is-idle'), 2200); };
 
-    start.addEventListener('click', play);
+    start?.addEventListener('click', play);
     toggle.addEventListener('click', flip);
     v.addEventListener('click', flip);
     v.addEventListener('play', () => { root.classList.add('is-playing'); toggle.setAttribute('aria-label', 'Pause'); wake(); });
@@ -164,6 +174,8 @@ const posterUrl = poster ? (await getImage({ src: poster, width: 1920, format: '
   .syp-vol { position: relative; width: 64px; height: 44px; margin-right: var(--sy-space-2); cursor: pointer; touch-action: none; }
   .syp-vol::before, .syp-vol i { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; transform-origin: left; }
   .syp-vol::before { background: rgba(255,255,255,.2); } .syp-vol i { background: #fff; }
+  .syp-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 5; background: #000; }
+  .syp.is-embed :is(.syp-start, .syp-meta, .syp-hb) { display: none; }
   .syp.is-full { aspect-ratio: auto; } .syp.is-full .syp-v { object-fit: contain; }
   @media (max-width: 767px) {
     .syp-meta { left: 20px; right: 20px; } .syp-meta span:last-child { display: none; }

@@ -1,0 +1,240 @@
+---
+// About page rebuild (not linked, noindex). Studio statement, the dictionary entry, services (layout 5 ticker
+// plus a full readable list), team, brands. (Mission Ranch partner block removed 2026-12-17 at Josiah's request.) Copy is the current site's until Josiah sends new text.
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SyButton from '../components/SyButton.astro';
+import LabFooter from '../components/lab/LabFooter.astro';
+import DotGrid from '../components/lab/DotGrid.astro';
+import Grain from '../components/lab/Grain.astro';
+import ServicesTicker from '../components/lab/ServicesTicker.astro';
+import { SERVICES } from '../lib/services';
+import { TEAM } from '../lib/team';
+import '../styles/lab-pages.css';
+import { linker } from '../lib/links';
+const { lab, L, HOME } = linker(Astro.url);
+const { seo = {} } = Astro.props as { seo?: Record<string, any> };
+
+const pad = (n: number) => String(n).padStart(2, '0');
+// Client logos: white single-colour SVGs cropped to their artwork (public/images/clients). Apple, Hyundai, Oakley,
+// Riot Games, Toyota, Google, Oregon Ducks and Glock come from Wikimedia Commons; the rest are the Webflow vectors,
+// cropped and set to pure white. ar = width / height, used to give every logo the same visual weight.
+const brands: [string, string, number][] = [
+  ['apple', 'Apple', .81], ['hyundai', 'Hyundai', 7.77], ['oakley', 'Oakley', 2.67], ['simms', 'Simms Fishing', 5.86],
+  ['nfl', 'NFL', .75], ['riot-games', 'Riot Games', 2.25], ['monster-energy', 'Monster Energy', 2.21], ['toyota', 'Toyota', 6.05],
+  ['google', 'Google', 3.04], ['arcteryx', "Arc'teryx", 1.53], ['oregon-ducks', 'Oregon Ducks', 1.21], ['bauer', 'Bauer Hockey', 8.39],
+  ['glock', 'Glock', 1.7], ['big-sky', 'Big Sky Resort', .8], ['sweet-protection', 'Sweet Protection', 2.6],
+];
+// equal-area sizing (Glock and Sweet Protection ratios nudged by eye): height in px at desktop for a logo of this aspect ratio
+const lh = (ar: number) => Math.min(58, Math.round(40 / Math.sqrt(ar) * 1.6));
+---
+<Base title={seo.title ?? 'About prototype'} description={seo.description} image={seo.image} imageAlt={seo.imageAlt} type={seo.type} jsonLd={seo.jsonLd} breadcrumbs={seo.breadcrumbs} noindex={lab} chrome={false} bodyClass="lp-body">
+  <SiteHeader lab={lab} />
+  <DotGrid />
+  <main id="main" class="lp-main la">
+    <header class="lp-head">
+      <div class="lp-rule"><i class="s"></i><span>[03] ABOUT</span><i class="g"></i><span>BOZEMAN, MT</span><i class="e"></i></div>
+      <h1 class="lp-title lp-title--md">A multidisciplinary VFX studio in Bozeman, Montana. We elevate stories and build brands through our services, systems, and collaboration.</h1>
+    </header>
+
+    <!-- stock·yard definition: four treatments for review, &def=0..3 (0 = the current lined layout) -->
+    <section class="lp-sec la-def" aria-labelledby="la-def-h" data-dv="0">
+      <div class="la-defin">
+        <div class="la-def__head">
+          <img src="/images/SY_secondary_logo.svg" alt="Stockyard" class="la-def__logo" width="697" height="264" />
+          <p class="la-def__word" id="la-def-h"><span>stock·yard</span> <span class="la-ph">/ˈstɑːkˌjɑrd/</span> <span class="la-noun">noun.</span></p>
+        </div>
+        <ol class="la-def__senses">
+          <li class="la-sense la-sense--1"><span class="la-sense__n">01</span><p>A place where goods, resources, or livestock are gathered, organized, and prepared.</p></li>
+          <li class="la-sense la-sense--2"><span class="la-sense__n">02</span><p>A studio where CGI, VFX, and animations are designed, created, and rendered.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="lp-sec la-svc" aria-labelledby="la-svc-h">
+      <div class="lp-rule"><i class="s"></i><span id="la-svc-h">SERVICES</span><i class="g"></i><span>{pad(SERVICES.length)}</span><i class="e"></i></div>
+      <ServicesTicker />
+      <ol class="lp-table la-svc-list">
+        {SERVICES.map((s, i) => (
+          <li class="lp-tr la-svc-row"><span class="lp-n">[{pad(i + 1)}]</span><h2 class="la-svc-t">{s.t}</h2><p class="la-svc-d">{s.d}</p></li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="lp-sec la-teamsec" aria-labelledby="la-team-h" data-tv="1">
+      <!-- team title: three treatments for review, &team=1..3 (default 1) -->
+      <div class="la-th la-th--1">
+        <div class="lp-rule"><i class="s"></i><span>PEOPLE</span><i class="g"></i><span>BOZEMAN, MT</span><i class="e"></i></div>
+        <h2 class="la-th1" id="la-team-h">Team<sup>{pad(TEAM.length)}</sup></h2>
+      </div>
+      <div class="la-th la-th--2" aria-hidden="true">
+        <div class="lp-rule"><i class="s"></i><span>PEOPLE</span><i class="g"></i></div>
+        <div class="la-th2">
+          <p class="la-th2__t">Team</p>
+          <ol class="la-th2__list">{TEAM.map((m, i) => <li><span class="lp-n">[{pad(i + 1)}]</span><span>{m.name}</span><i style={`--a:${m.accent}`}></i></li>)}</ol>
+        </div>
+      </div>
+      <div class="la-th la-th--3" aria-hidden="true">
+        <canvas class="la-th3" data-dotword="TEAM"></canvas>
+        <div class="lp-rule"><i class="s"></i><span>PEOPLE</span><i class="g"></i><span>{pad(TEAM.length)} PEOPLE</span><i class="e"></i></div>
+      </div>
+      <ul class="la-team">
+        {TEAM.map((m, i) => (
+          <li class="la-card" style={`--a:${m.accent ?? '#fff'}`}>
+            <span class="syb__rule syb__rule--top" aria-hidden="true"><i class="syb__s"></i><span class="syb__mt">{pad(i + 1)}</span><i class="syb__g"></i></span>
+            <p class="lp-micro la-role"><span class="la-acc" aria-hidden="true"><i></i><i></i><i></i></span>{m.role}</p>
+            <p class="la-name">{m.name}</p>
+            <div class="la-links">
+              {m.email && <a href={`mailto:${m.email}?subject=Howdy!`}>{m.email}</a>}
+              {m.phone && <a href={`tel:+1${m.phone.replace(/\D/g, '')}`}>{m.phone}</a>}
+            </div>
+            <span class="syb__rule syb__rule--bot" aria-hidden="true"><i class="syb__g"></i><span class="syb__mt">STOCKYARD</span><i class="syb__e"></i></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="lp-sec" aria-labelledby="la-brands-h">
+      <div class="lp-rule"><i class="s"></i><span id="la-brands-h">BRANDS WE'VE WORKED WITH</span><i class="g"></i><span>{pad(brands.length)}</span><i class="e"></i></div>
+      <ul class="la-brands">
+        {brands.map(([f, a, ar]) => <li><img src={`/images/clients/${f}.svg`} loading="lazy" alt={a} style={`--h:${lh(ar)}px`} /></li>)}
+      </ul>
+    </section>
+
+    <div class="lp-end"><SyButton label="Start a project" num="04" href={L('/contact/')} /></div>
+  </main>
+  <LabFooter lab={lab} />
+  <Grain />
+</Base>
+
+<script>
+  const initDef = () => { const d = document.querySelector<HTMLElement>('.la-def'); if (d) d.dataset.dv = (location.search.match(/def=(\d)/) || [])[1] || '0'; };
+  document.addEventListener('astro:page-load', initDef); initDef();
+  const init = () => {
+    const sec = document.querySelector<HTMLElement>('.la-teamsec');
+    if (!sec || sec.dataset.ready) return; sec.dataset.ready = '1';
+    const tv = (location.search.match(/team=(\d)/) || [])[1] || '1'; sec.dataset.tv = tv;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // 3: the word drawn in the intro's hex dots, springing in from the centre when it scrolls into view
+    const cv = sec.querySelector<HTMLCanvasElement>('[data-dotword]');
+    if (tv !== '3' || !cv) return;
+    const cx = cv.getContext('2d')!, word = cv.dataset.dotword!;
+    const W = cv.clientWidth, G = W < 768 ? 5 : 9, H = Math.round(W * .2), dp = Math.min(devicePixelRatio || 1, 2);
+    cv.width = W * dp; cv.height = H * dp; cv.style.height = `${H}px`; cx.setTransform(dp, 0, 0, dp, 0, 0);
+    const off = document.createElement('canvas'); off.width = W; off.height = H; const ox = off.getContext('2d')!;
+    ox.fillStyle = '#fff'; ox.textBaseline = 'alphabetic'; let fs = H * 1.15; ox.font = `400 ${fs}px mundial, sans-serif`;
+    const mw = ox.measureText(word).width; if (mw > W) { fs *= W / mw; ox.font = `400 ${fs}px mundial, sans-serif`; }
+    ox.fillText(word, 0, H * .86);
+    const a = ox.getImageData(0, 0, W, H).data, R = G * .46 * .85, pts: { x: number; y: number; c: number; j: number }[] = [];
+    for (let r = 0, y = G * .433; y < H; r++, y += G * .866) for (let x = r % 2 ? G / 2 : G / 4; x < W; x += G) pts.push({ x, y, c: a[(Math.round(y) * W + Math.round(x)) * 4 + 3] / 255, j: Math.random() });
+    const spring = (t: number) => 1 - Math.cos(t * Math.PI * 2.6) * Math.exp(-t * 3.2);
+    let t0 = 0;
+    const frame = (now: number) => {
+      const T = (now - t0) / 1000; cx.clearRect(0, 0, W, H); cx.fillStyle = '#fff';
+      for (const p of pts) {
+        const cd = Math.hypot((p.x - W / 2) / (W / 2), (p.y - H / 2) / (H / 2)) / 1.2;
+        const u = Math.min(1, Math.max(0, (T * 1000 - cd * 560 - p.j * 50) / 700));
+        const v = p.c > .02 ? p.c * spring(u) * (1 + .14 * Math.min(1, u * 1.25) * Math.sin(T / 2.6 * 6.283 - cd * 2.4 + p.j * .5)) : .1;
+        cx.globalAlpha = Math.min(1, .18 + v * 1.1); cx.beginPath(); cx.arc(p.x, p.y, R * Math.max(.1, Math.min(v, 1.9)), 0, 6.283); cx.fill();
+      }
+      if (sec.isConnected) requestAnimationFrame(frame);
+    };
+    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); t0 = performance.now() - (reduce ? 5000 : 0); requestAnimationFrame(frame); } }, { threshold: .3 }).observe(cv);
+  };
+  document.addEventListener('astro:page-load', init); init();
+</script>
+
+<style is:global>
+  /* definition, shared */
+  .la-def { overflow-x: clip; }
+  .la-defin { position: relative; }
+  .la-def__logo { display: block; width: min(320px, 60vw); height: auto; }
+  .la-def__word { margin: var(--sy-space-5) 0 0; font-size: var(--sy-fs-h2); letter-spacing: -.01em; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sy-space-2) var(--sy-space-4); }
+  .la-ph { font-size: var(--sy-fs-lead); opacity: .7; }
+  .la-noun { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); text-transform: uppercase; opacity: .6; }
+  .la-def__senses { list-style: none; margin: 0; padding: 0; }
+  .la-sense p { margin: 0; font-size: var(--sy-fs-lead); line-height: 1.35; }
+  .la-sense__n { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); opacity: .6; }
+
+  /* 0: the current lined layout */
+  [data-dv='0'] .la-defin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--sy-space-7); align-items: start; }
+  [data-dv='0'] .la-sense { display: grid; grid-template-columns: 3.4em 1fr; align-items: baseline; padding: var(--sy-space-4) 0; border-bottom: 1px solid var(--sy-line-soft); }
+  [data-dv='0'] .la-sense:first-child { border-top: 1px solid var(--sy-line-soft); }
+
+  /* 1: dictionary card, a warm paper panel with black type (breaks up the dark page) */
+  [data-dv='1'] .la-defin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--sy-space-8); align-items: end; padding: clamp(2rem, 5vw, 5rem); background: #ece6da; color: #111; }
+  [data-dv='1'] .la-def__logo { filter: invert(1); }
+  [data-dv='1'] .la-def__senses { display: grid; gap: var(--sy-space-6); }
+  [data-dv='1'] .la-sense { display: grid; grid-template-columns: 3em 1fr; align-items: baseline; }
+  [data-dv='1'] .la-sense__n { color: #b4581d; opacity: 1; }
+
+  /* 2: two senses as two colour fields: warm (the yard) and cool (the studio) */
+  [data-dv='2'] .la-def__head { margin-bottom: var(--sy-space-6); }
+  [data-dv='2'] .la-def__senses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+  [data-dv='2'] .la-sense { position: relative; min-height: clamp(260px, 26vw, 420px); padding: clamp(1.5rem, 3vw, 3rem); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+  [data-dv='2'] .la-sense--1 { background: radial-gradient(120% 90% at 15% 100%, #ff9d00 0%, #b8461a 45%, #2a0d05 100%); }
+  [data-dv='2'] .la-sense--2 { background: radial-gradient(120% 90% at 85% 100%, #3fc8ff 0%, #1d3f9a 45%, #050a1f 100%); }
+  [data-dv='2'] .la-sense__n { font-size: clamp(4rem, 2rem + 6vw, 8rem); line-height: .8; letter-spacing: -.04em; opacity: .9; }
+  [data-dv='2'] .la-sense p { font-size: var(--sy-fs-h3); line-height: 1.15; max-width: 22ch; }
+
+  /* 3: centred, open, one warm glow behind the logo; no rules */
+  [data-dv='3'] .la-defin { text-align: center; padding: var(--sy-space-8) 0; isolation: isolate; }
+  [data-dv='3'] .la-defin::before { content: ''; position: absolute; left: 50%; top: 40%; width: min(900px, 120vw); aspect-ratio: 1.6; translate: -50% -50%; z-index: -1; background: radial-gradient(closest-side, rgba(255,157,0,.28), rgba(255,80,80,.10) 55%, transparent); filter: blur(10px); }
+  [data-dv='3'] .la-def__logo { margin: 0 auto; width: min(420px, 70vw); }
+  [data-dv='3'] .la-def__word { justify-content: center; }
+  [data-dv='3'] .la-ph { color: #ffb347; opacity: 1; }
+  [data-dv='3'] .la-def__senses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sy-space-7); max-width: 60rem; margin: var(--sy-space-7) auto 0; text-align: left; }
+  [data-dv='3'] .la-sense { display: grid; gap: var(--sy-space-3); }
+  [data-dv='3'] .la-sense--1 .la-sense__n { color: #ff9d00; opacity: 1; } [data-dv='3'] .la-sense--2 .la-sense__n { color: #3fc8ff; opacity: 1; }
+
+  .la-svc .st { margin-bottom: var(--sy-space-8); }
+  .la-svc-row { grid-template-columns: 3.4em minmax(0, 1fr) minmax(0, 1.4fr); align-items: baseline; padding-block: var(--sy-space-4); }
+  .la-svc-t { margin: 0; font-size: var(--sy-fs-lead); font-weight: 400; }
+  .la-svc-d { margin: 0; font-size: var(--sy-fs-small); line-height: 1.55; color: rgba(255,255,255,.7); }
+
+  .la-team { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sy-space-6); }
+  .la-card { --soft: rgba(255,255,255,.22); position: relative; display: grid; align-content: start; gap: var(--sy-space-2); padding: var(--sy-space-5) var(--sy-space-4); margin: 6px 0; }
+  .la-card:hover { --soft: rgba(255,255,255,.6); }
+  .la-role { margin: 0; }
+  .la-name { margin: 0; font-size: var(--sy-fs-h3); line-height: 1.15; color: #fff; text-decoration: none; }
+  .la-name--link span { font-size: .5em; vertical-align: .5em; opacity: .7; }
+  .la-name--link:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+  .la-links { display: grid; gap: 2px; margin-top: var(--sy-space-2); font-size: var(--sy-fs-small); }
+  .la-links a { color: rgba(255,255,255,.62); text-decoration: none; width: fit-content; background: linear-gradient(#fff, #fff) 0 100% / 0 1px no-repeat; transition: background-size .3s steps(6), color .15s; overflow-wrap: anywhere; }
+  .la-links a:is(:hover, :focus-visible) { color: #fff; background-size: 100% 1px; }
+
+
+  /* team title treatments */
+  .la-th { display: none; } .la-teamsec[data-tv="1"] .la-th--1, .la-teamsec[data-tv="2"] .la-th--2, .la-teamsec[data-tv="3"] .la-th--3 { display: block; }
+  .la-th { margin-bottom: var(--sy-space-7); }
+  .la-th1 { margin: var(--sy-space-5) 0 0; font-size: var(--sy-fs-display); font-weight: 400; line-height: .95; letter-spacing: -.035em; }
+  .la-th1 sup { font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); vertical-align: 3.4em; margin-left: .6em; color: var(--sy-text-dim); }
+  .la-th2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); gap: var(--sy-space-7); align-items: end; margin-top: var(--sy-space-5); }
+  .la-th2__t { margin: 0; font-size: clamp(4.5rem, 2rem + 11vw, 11rem); line-height: .82; letter-spacing: -.045em; }
+  .la-th2__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--sy-line-soft); font-size: var(--sy-fs-micro); letter-spacing: var(--sy-track-label); text-transform: uppercase; }
+  .la-th2__list li { display: grid; grid-template-columns: 3.4em 1fr 8px; align-items: center; min-height: 2rem; border-bottom: 1px solid var(--sy-line-soft); padding: 0 var(--sy-space-2); }
+  .la-th2__list i { width: 6px; height: 6px; border-radius: 50%; background: var(--a); }
+  .la-th3 { display: block; width: 100%; margin-bottom: var(--sy-space-4); }
+  /* accent: three nested corners in the member's colour, like the old cards */
+  .la-role { display: flex; align-items: center; gap: var(--sy-space-3); }
+  .la-acc { position: relative; flex: none; width: 14px; height: 14px; }
+  .la-acc i { position: absolute; left: 0; top: 0; border: 0 solid var(--a); border-width: 1px 0 0 1px; }
+  .la-acc i:nth-child(1) { width: 100%; height: 100%; }
+  .la-acc i:nth-child(2) { left: 3px; top: 3px; width: 70%; height: 70%; border-color: color-mix(in srgb, var(--a) 70%, #fff); }
+  .la-acc i:nth-child(3) { left: 6px; top: 6px; width: 40%; height: 40%; border-color: color-mix(in srgb, var(--a) 45%, #fff); }
+  .la-card::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 1px; background: linear-gradient(var(--a), transparent); opacity: .7; }
+  .la-brands { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--sy-line-soft); border-left: 1px solid var(--sy-line-soft); }
+  .la-brands li { margin: 0; display: flex; align-items: center; justify-content: center; height: clamp(84px, 9vw, 150px); padding: var(--sy-space-5); border-right: 1px solid var(--sy-line-soft); border-bottom: 1px solid var(--sy-line-soft); transition: background-color .2s; }
+  .la-brands img { width: auto; max-width: 72%; height: calc(var(--h) * var(--s, 1)); object-fit: contain; opacity: .55; transition: opacity .25s; }
+  .la-brands li:hover { background: rgba(255,255,255,.04); } .la-brands li:hover img { opacity: 1; }
+
+
+  @media (max-width: 991px) { .la-brands { --s: .8; } .la-team { grid-template-columns: repeat(2, minmax(0, 1fr)); } .la-brands { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 767px) {
+    .la-th2 { grid-template-columns: 1fr; }
+    [data-dv] .la-defin, [data-dv] .la-def__senses { grid-template-columns: 1fr !important; } [data-dv='1'] .la-defin { gap: var(--sy-space-6); padding: var(--sy-space-6) var(--sy-space-5); }
+    .la-svc-row { grid-template-columns: 2.6em 1fr; } .la-svc-d { grid-column: 2; }
+    .la-team { grid-template-columns: 1fr; gap: var(--sy-space-3); }
+    .la-brands li { padding: var(--sy-space-3); } .la-brands { --s: .62; }
+    }
+</style>

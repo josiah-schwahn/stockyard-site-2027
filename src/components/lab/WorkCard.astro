@@ -5,11 +5,13 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { DISCIPLINE_LABELS } from '../../lib/site';
+import { linker } from '../../lib/links';
 interface Props { project: CollectionEntry<'projects'>; num: string; eager?: boolean; sizes?: string }
 const { project: p, num, eager = false, sizes = '(max-width: 767px) 100vw, 50vw' } = Astro.props;
+const { L } = linker(Astro.url);
 const tags = p.data.disciplines.map((x) => DISCIPLINE_LABELS[x] ?? x).join(' · ');
 ---
-<a href={`/lab/work/${p.id}/`} class="lw-card" data-blockfx="sy">
+<a href={L(`/work/${p.id}/`)} class="lw-card" data-blockfx="sy">
   <span class="lw-media">
     {p.data.thumbnail
       ? <Image src={p.data.thumbnail} alt={p.data.thumbnailAlt || ''} widths={[640, 960, 1400]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} />

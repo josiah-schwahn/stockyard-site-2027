@@ -1,37 +1,12 @@
 ---
-import Base from '../layouts/Base.astro';
-import TeamCards from '../components/TeamCards.astro';
+// Live Contact page (new design, promoted from /lab/contact on 2026-12-18).
+import ContactView from '../views/ContactView.astro';
 import { SITE } from '../lib/site';
-import { IG_SVG, LI_SVG } from '../components/Icons';
 const contactLd = { '@context': 'https://schema.org', '@type': 'ContactPage', url: `${SITE.url}/contact/`, mainEntity: { '@id': `${SITE.url}/#studio` } };
 ---
-<Base
-  title="Contact – Hire a VFX Studio in Montana"
-  description="Contact Stockyard Studios in Bozeman, Montana for VFX, CGI, animation and post-production. Email studio@stockyardvfx.com or reach a managing partner directly."
-  breadcrumbs={[{ name: 'Contact', path: '/contact/' }]}
-  jsonLd={[contactLd]}
->
-  <main id="main" class="sy_contact_wrapper">
-    <div class="padding-global padding-section-large">
-      <div class="container-medium">
-        <div class="contact_container">
-          <h1 class="sr-only">Contact Stockyard Studios</h1>
-          <div class="inquiries_container" data-reveal>
-            <h2 class="contact_white_text">GENERAL INQUIRIES</h2>
-            <a href="mailto:studio@stockyardvfx.com?subject=General%20inquiry" class="link_contact">studio@stockyardvfx.com</a>
-          </div>
-          <div class="internship_container" data-reveal style="--i:1">
-            <h2 class="contact_white_text">WORK / INTERNSHIPS</h2>
-            <a href="mailto:studio@stockyardvfx.com?subject=Work%20%2F%20Internships" class="link_contact">studio@stockyardvfx.com</a>
-          </div>
-          <div class="spacer-xlarge"></div>
-          <TeamCards class="mp_grid_container" />
-          <div class="social_icon_containers in_page sy-show-flex">
-            <a href={SITE.socials.instagram} target="_blank" rel="noopener" class="svg_ig_link_container w-inline-block" aria-label="Instagram"><div class="svg_ig w-embed" set:html={IG_SVG} /></a>
-            <a href={SITE.socials.linkedin} target="_blank" rel="noopener" class="svg_linkedin_block w-inline-block" aria-label="LinkedIn"><div class="svg_linkedin w-embed" set:html={LI_SVG} /></a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </main>
-</Base>
+<ContactView seo={{
+  title: 'Contact – Hire a VFX Studio in Montana',
+  description: 'Contact Stockyard Studios in Bozeman, Montana for VFX, CGI, animation and post-production. Email studio@stockyardvfx.com.',
+  breadcrumbs: [{ name: 'Contact', path: '/contact/' }],
+  jsonLd: [contactLd],
+}} />

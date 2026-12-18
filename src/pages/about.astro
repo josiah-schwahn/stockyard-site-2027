@@ -1,118 +1,18 @@
 ---
-import Base from '../layouts/Base.astro';
-import Arrows from '../components/Arrows.astro';
-import TeamCards from '../components/TeamCards.astro';
+// Live About page (new design, promoted from /lab/about on 2026-12-18).
+import AboutView from '../views/AboutView.astro';
 import { SITE } from '../lib/site';
 import { TEAM } from '../lib/team';
-
-const services = [
-  { t: 'CREATIVE & DEVELOPMENT', d: 'Creative direction, concept development, visual systems design, previsualization & planning, technical creative strategy.' },
-  { t: 'VISUAL EFFECTS', d: 'Creative, previsualization, on-set VFX supervision, compositing, motion tracking, matte/roto.' },
-  { t: 'CG & 3D PRODUCTION', d: '3D modeling, texturing and shading, simulations, animation, environments, lighting, rendering.' },
-  { t: 'ANIMATION & MOTION DESIGN', d: '2D/3D animation, motion graphics, infographics & data visualization, logo animation, UI interfaces.' },
-  { t: 'POST-PRODUCTION', d: 'Editing, color, sound.' },
-  { t: 'GRAPHIC DESIGN', d: 'Graphic design, creative decks, digital and web design, brand guidelines, iconography and symbol design.' },
-  { t: 'CLEAN UP', d: 'Keying, roto/matte, plate integration, sky replacements, removals.' },
-];
-const brands = [
-  ['APPLE.svg', 'Apple'], ['hyundai.svg', 'Hyundai'], ['Oakley_logo.svg', 'Oakley'], ['SIMMS-FISHING.svg', 'Simms Fishing'],
-  ['_701607936.svg', 'NFL'], ['Group.svg', 'Riot Games'], ['monster.svg', 'Monster Energy'], ['Toyota.svg', 'Toyota'],
-  ['Google.svg', 'Google'], ['arc-teryx.svg', "Arc'teryx"], ['Oregon_Ducks_logo.svg', 'Oregon Ducks'], ['Bauer.svg', 'Bauer'],
-  ['Glock.svg', 'Glock'], ['bigsky.svg', 'Big Sky'], ['sweet_protection.svg', 'Sweet Protection'],
-];
 const aboutLd = {
   '@context': 'https://schema.org',
   '@type': 'AboutPage',
   url: `${SITE.url}/about/`,
-  mainEntity: {
-    '@id': `${SITE.url}/#studio`,
-    employee: TEAM.map((m) => ({ '@type': 'Person', name: m.name, jobTitle: m.role, email: m.email, worksFor: { '@id': `${SITE.url}/#studio` } })),
-  },
+  mainEntity: { '@id': `${SITE.url}/#studio`, employee: TEAM.map((m) => ({ '@type': 'Person', name: m.name, jobTitle: m.role, email: m.email, worksFor: { '@id': `${SITE.url}/#studio` } })) },
 };
 ---
-<Base
-  title="About – Multidisciplinary VFX Studio in Bozeman, Montana"
-  description="Stockyard Studios is a multidisciplinary VFX, CGI and animation studio in Bozeman, Montana. Services: visual effects, CG & 3D production, motion design, post-production, clean up and design."
-  breadcrumbs={[{ name: 'About', path: '/about/' }]}
-  jsonLd={[aboutLd]}
->
-  <main id="main" class="sy_about_wrapper">
-    <section class="section_phonetic sy-show" aria-label="Definition">
-      <div class="padding-global padding-section-medium">
-        <div class="container-large">
-          <div class="phonetic_container" data-reveal>
-            <img src="/images/SY_secondary_logo.svg" alt="" class="phonetic_sy_logo" />
-            <dl class="phonetic_flex_text">
-              <dt class="phonetic_text_def"><span class="phonetic_sound">/ˈstɑːkˌjɑrd/</span> <span class="phonetic_noun">noun.</span></dt>
-              <dd class="phonetic_def">1.) a place where goods, resources, or livestock are gathered, organized, and prepared.</dd>
-              <dd class="phonetic_def">2.) a studio where CGI, VFX, and animations are designed, created, and rendered.</dd>
-            </dl>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section_about">
-      <div class="padding-global">
-        <div class="container-large">
-          <div class="about_container">
-            <div class="sy_description_container">
-              <h1 class="sy_company_text" data-split>A multidisciplinary VFX studio in Bozeman, Montana. We elevate stories and build brands through our services, systems, and collaboration.</h1>
-            </div>
-            <div class="sy_services_container">
-              <div class="services_about_text_container">
-                <h2 class="services_title"><strong>SERVICES</strong></h2>
-              </div>
-              {services.map((s, i) => (
-                <div class="services_item" data-reveal style={`--i:${i}`}>
-                  <h3 class="servies_item_title">{s.t}</h3>
-                  <p class="services_item_description">{s.d}</p>
-                </div>
-              ))}
-            </div>
-            <TeamCards class="sy_mp_about_container" />
-            <div class="about_primary_logo_container" id="w-node-_59f59b0f-3d1e-dd6e-09e1-79a424cb8abd-095b1ad7" data-reveal>
-              <img src="/images/SY_PRIMARY_WHT-1.webp" loading="lazy" alt="Stockyard Studios logo" class="sy_primary_image" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section_brand_logos" aria-labelledby="brands-h">
-      <h2 class="sr-only" id="brands-h">Brands we have worked with</h2>
-      <div class="container-large is_largest_display">
-        <ul class="brand_logos_container">
-          {brands.map(([f, a], i) => (
-            <li class="brand_logo" data-reveal style={`--i:${i % 5}`}><img src={`/images/${f}`} loading="lazy" alt={a} class:list={['brand_logo_img', { apple: f === 'APPLE.svg' }]} /></li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    <section class="section_production_partners sy-show" aria-labelledby="partners-h">
-      <div class="padding-global padding-section-large">
-        <div class="container-large">
-          <div class="services_showreel_text_container is_produciton_partners">
-            <div class="produciton_partner_left_container" data-reveal>
-              <h2 class="services_showreel_text" id="partners-h">PRODUCTION PARTNERS</h2>
-              <div class="services_showreel_line is_100 sy-line"></div>
-              <div class="spacer-medium"></div>
-              <p class="production_partners_text">Different function, formed by the same history. Stockyard and Mission Ranch collaborate closely, leveraging each other’s skill sets to service clients from A → Z through the production and post processes.</p>
-              <div class="spacer-medium"></div>
-              <a href="/mission-ranch/" class="link_no_styling w-inline-block">
-                <span class="button_full_page sy-cta"><Arrows class="is_90" /><span class="button_full_page_text black_text">OUR STORY</span><Arrows class="is_90" /></span>
-              </a>
-              <div class="spacer-medium"></div>
-            </div>
-            <div class="produciton_partner_right_container" data-reveal style="--i:1">
-              <img src="/images/SY_secondary_logo.svg" loading="lazy" alt="Stockyard Studios" class="production_partner_image" />
-              <div class="production_partner_" aria-hidden="true">//</div>
-              <img src="/images/White_MR_Full_Staggered-p-800.webp" loading="lazy" alt="Mission Ranch" class="production_partner_image" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-</Base>
+<AboutView seo={{
+  title: 'About – Multidisciplinary VFX Studio in Bozeman, Montana',
+  description: 'Stockyard Studios is a multidisciplinary VFX, CGI and animation studio in Bozeman, Montana. Services: creative development, visual effects, CG & 3D production, animation, motion design, post-production, graphic design and clean-up.',
+  breadcrumbs: [{ name: 'About', path: '/about/' }],
+  jsonLd: [aboutLd],
+}} />
